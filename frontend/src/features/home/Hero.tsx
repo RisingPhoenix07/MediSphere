@@ -1,5 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
-import { useContext, useState } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import { useIsPresent } from 'motion/react';
 import { HeroHeading, HeroSearch } from '../../motion/HeroMotion';
 import { MotionSettings } from '../../motion/MotionProvider';
 import Icon from '../../components/Icon';
@@ -8,7 +9,6 @@ import Link from '../../router/Link';
 import { routeHref } from '../../router/url';
 import BenefitStrip from './BenefitStrip';
 import HeroAmbientBackground from './HeroAmbientBackground';
-import useHeroTimeline from './useHeroTimeline';
 import './hero.css';
 
 type HeroProps = {
@@ -25,22 +25,48 @@ function Line({ children }: { children: ReactNode }) {
 
 export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath }: HeroProps) {
   const staticView = staticBasePath !== undefined;
-  const { root, skipToSearch } = useHeroTimeline(staticView);
+  const root = useRef<HTMLElement>(null);
+  const present = useIsPresent();
   const [ambientPaused, setAmbientPaused] = useState(false);
   const { reduced } = useContext(MotionSettings);
   const motionAction = ambientPaused ? 'Resume background motion' : 'Pause background motion';
   const inputPlaceholder = 'Search for a medicine (e.g. Paracetamol 500mg)';
+
+  useLayoutEffect(() => {
+    const main = root.current?.closest('main');
+    const header = document.querySelector<HTMLElement>('.home-header');
+    if (staticView || !present || !main || !header) return;
+
+    function syncHeaderHeight() {
+      main?.style.setProperty('--home-header-height', `${header?.offsetHeight ?? 0}px`);
+    }
+    syncHeaderHeight();
+    const observer = new ResizeObserver(syncHeaderHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      main.style.removeProperty('--home-header-height');
+    };
+  }, [present, staticView]);
+
+  function skipToSearch() {
+    const input = root.current?.querySelector<HTMLInputElement>('#medicine-search');
+    if (!input) return;
+    const bounds = input.getBoundingClientRect();
+    const headerBottom = document.querySelector('.home-header')?.getBoundingClientRect().bottom ?? 0;
+    if (bounds.top < headerBottom || bounds.bottom > window.innerHeight) input.scrollIntoView({ block: 'center' });
+    input.focus({ preventScroll: true });
+  }
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (query.trim()) onSearch(query.trim());
   }
 
-  function serviceLink(page: 'medicines' | 'pharmacies' | 'ambulance', children: ReactNode, action = false) {
-    const props = { 'data-hero-beat': action ? 'action' : undefined };
+  function serviceLink(page: 'pharmacies' | 'ambulance', children: ReactNode) {
     return staticView
-      ? <a {...props} href={staticBasePath + routeHref({ page }) + '/'}>{children}</a>
-      : <Link {...props} to={{ page }}>{children}</Link>;
+      ? <a href={staticBasePath + routeHref({ page }) + '/'}>{children}</a>
+      : <Link to={{ page }}>{children}</Link>;
   }
 
   return <section ref={root} className="hero home-hero" aria-labelledby="hero-title">
@@ -48,10 +74,10 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
       <HeroAmbientBackground enabled={!staticView} paused={ambientPaused}/>
       <div className="container hero-stage-inner">
         {!staticView && <div className="hero-stage-tools">
-          <div className="hero-stage-progress" aria-hidden="true">
-            <span className="hero-progress-track"><i data-hero-beat="progress"/></span>
-            <span>Scroll to explore <b>↓</b></span>
-          </div>
+          <a className="hero-explore-cue" href="#services">
+            <span className="hero-explore-line" aria-hidden="true"/>
+            Scroll to explore <b aria-hidden="true">↓</b>
+          </a>
           <button type="button" onClick={skipToSearch}>Skip to search</button>
           <a href="#services">Explore services <span aria-hidden="true">↓</span></a>
           {serviceLink('ambulance', <><Icon name="ambulance" size={16}/> Ambulance</>)}
@@ -83,9 +109,9 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
             </HeroSearch>}
           </div>
           <div className="quick-actions">
-            <button type="button" disabled={staticView} onClick={onPrescription} data-hero-beat="action"><Icon name="camera" size={22}/><span>Upload Prescription</span></button>
-            {serviceLink('pharmacies', <><Icon name="pin" size={22}/><span>Nearby Pharmacies</span></>, true)}
-            {serviceLink('ambulance', <><Icon name="ambulance" size={23}/><span>Find Ambulance</span></>, true)}
+            <button type="button" disabled={staticView} onClick={onPrescription}><Icon name="camera" size={22}/><span>Upload Prescription</span></button>
+            {serviceLink('pharmacies', <><Icon name="pin" size={22}/><span>Nearby Pharmacies</span></>)}
+            {serviceLink('ambulance', <><Icon name="ambulance" size={23}/><span>Find Ambulance</span></>)}
           </div>
           {staticView && <p className="hero-static-note">Enable JavaScript for medicine search and prescription preview.</p>}
         </div>

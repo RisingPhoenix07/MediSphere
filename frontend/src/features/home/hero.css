@@ -10,7 +10,6 @@
     linear-gradient(180deg, transparent 88%, #edf5fe),
     radial-gradient(ellipse at 50% 38%, #fff 12%, #f8fbfe 55%, #e1eef9 100%);
 }
-.home-hero[data-hero-motion="pinned"] .hero-stage { min-block-size: var(--hero-stage-height); }
 .hero-stage-inner {
   display: grid;
   gap: clamp(12px, 2.2svh, 22px);
@@ -63,21 +62,13 @@
 .home-hero .benefits { width: 100%; padding-block: clamp(11px, 2svh, 18px); border-block-start: 1px solid #a7c5e46b; }
 .home-hero .benefit { position: relative; border: 0; }
 .home-hero .benefit-rule { position: absolute; width: 1px; inset: 0 0 0 auto; background: #bdd2e9; }
-.hero-stage-progress { display: none; align-items: center; gap: 10px; margin-inline-end: auto; color: #365b84; font-size: .72rem; font-weight: 650; }
-[data-hero-motion="pinned"] .hero-stage-progress { display: flex; }
-.hero-progress-track { height: 2px; width: 54px; background: #b5cce6; }
-.hero-progress-track i { display: block; height: 100%; transform-origin: left; background: var(--primary); }
-.hero-stage-progress b { margin-inline-start: 4px; font-weight: 500; }
+.hero-stage-tools .hero-explore-cue { gap: 10px; margin-inline-end: auto; padding-inline: 0; color: #365b84; font-size: .72rem; font-weight: 650; }
+.hero-explore-line { height: 2px; width: 54px; background: #b5cce6; }
+.hero-explore-cue b { font-weight: 500; }
 .hero-static-note { color: var(--muted); font-size: .86rem; margin-top: 12px; }
 .hero-static-header .header-inner { justify-content: flex-start; }
 #services { scroll-margin-top: var(--home-header-height, var(--header-min-height)); }
 
-[data-hero-motion] [data-hero-beat="action"]:focus-within,
-[data-hero-motion] [data-hero-beat="action"]:focus-visible :is(svg, span) {
-  opacity: 1 !important;
-  transform: none !important;
-  pointer-events: auto !important;
-}
 .hero .search-form .hero-search-icon { flex: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -101,6 +92,7 @@
   .hero-stage-inner { padding-block: 14px 17px; }
   .hero-stage-tools { justify-content: space-between; gap: 2px 9px; }
   .hero-stage-tools :is(a, button) { min-height: 40px; font-size: .73rem; }
+  .hero-explore-line { width: 22px; }
   .home-hero .hero-copy { justify-items: start; }
   .home-hero .hero-description { margin-inline: 0; }
   .home-hero .eyebrow i { flex-basis: 38px; }

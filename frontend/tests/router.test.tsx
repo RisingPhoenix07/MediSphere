@@ -214,7 +214,10 @@ describe('homepage and links', () => {
     expect(page).toContain('href="#services"');
     expect(page.match(/class="hero-line"/g)).toHaveLength(3);
     expect(page).toContain('All in One Place.');
-    expect(page).not.toContain('data-hero-beat="search-shell"');
+    expect(page).toContain('Scroll to explore');
+    expect(page).toContain('Upload Prescription');
+    expect(page).toContain('Medicine Availability');
+    expect(page).not.toContain('data-hero-beat');
     expect(page).toContain('href="/pharmacies"');
     expect(page).toContain('href="/ambulance"');
     expect(page).toContain('href="/medicines"');

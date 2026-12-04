@@ -48,7 +48,7 @@ export default function HeroAmbientBackground({ enabled, paused }: { enabled: bo
     };
   }, [enabled, paused]);
 
-  return <div ref={root} className="hero-ambient" aria-hidden="true" data-motion-enabled={enabled || undefined} data-hero-beat="ambient-fade">
+  return <div ref={root} className="hero-ambient" aria-hidden="true" data-motion-enabled={enabled || undefined}>
     <svg className="hero-ambient-defs" width="0" height="0" focusable="false">
       <defs>
         <linearGradient id={`${id}-capsule-white`} x2=".08" y2="1">
