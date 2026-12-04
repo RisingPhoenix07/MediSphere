@@ -1,11 +1,13 @@
 import type { FormEvent, ReactNode } from 'react';
+import { useContext, useState } from 'react';
 import { HeroHeading, HeroSearch } from '../../motion/HeroMotion';
+import { MotionSettings } from '../../motion/MotionProvider';
 import Icon from '../../components/Icon';
 import MedicineSearchInput from '../directory/MedicineSearchInput';
 import Link from '../../router/Link';
 import { routeHref } from '../../router/url';
 import BenefitStrip from './BenefitStrip';
-import HeroBackdrop from './HeroBackdrop';
+import HeroAmbientBackground from './HeroAmbientBackground';
 import useHeroTimeline from './useHeroTimeline';
 import './hero.css';
 
@@ -24,6 +26,9 @@ function Line({ children }: { children: ReactNode }) {
 export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath }: HeroProps) {
   const staticView = staticBasePath !== undefined;
   const { root, skipToSearch } = useHeroTimeline(staticView);
+  const [ambientPaused, setAmbientPaused] = useState(false);
+  const { reduced } = useContext(MotionSettings);
+  const motionAction = ambientPaused ? 'Resume background motion' : 'Pause background motion';
   const inputPlaceholder = 'Search for a medicine (e.g. Paracetamol 500mg)';
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -40,7 +45,7 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
 
   return <section ref={root} className="hero home-hero" aria-labelledby="hero-title">
     <div className="hero-stage">
-      <HeroBackdrop/>
+      <HeroAmbientBackground enabled={!staticView} paused={ambientPaused}/>
       <div className="container hero-stage-inner">
         {!staticView && <div className="hero-stage-tools">
           <div className="hero-stage-progress" aria-hidden="true">
@@ -50,11 +55,18 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
           <button type="button" onClick={skipToSearch}>Skip to search</button>
           <a href="#services">Explore services <span aria-hidden="true">↓</span></a>
           {serviceLink('ambulance', <><Icon name="ambulance" size={16}/> Ambulance</>)}
+          {!reduced && <button className="hero-ambient-toggle" type="button" aria-label={motionAction} title={motionAction}
+            onClick={() => setAmbientPaused(paused => !paused)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={ambientPaused ? 'M9 5v14l11-7Z' : 'M9 5v14m6-14v14'}/>
+            </svg>
+            <span>{ambientPaused ? 'Resume motion' : 'Pause motion'}</span>
+          </button>}
         </div>}
         <div className="hero-copy">
           <p className="eyebrow"><span className="hero-eyebrow-text">Your local healthcare partner</span><i aria-hidden="true"/></p>
           <HeroHeading className="home-hero-title" id="hero-title" immediate>
-            <Line>Find Medicines, Nearby{' '}</Line>
+            <Line><span className="hero-title-lead">Find Medicines</span>, Nearby{' '}</Line>
             <Line>Pharmacies &amp; Ambulance{' '}</Line>
             <Line>Services — <span className="hero-title-accent">All in One Place.</span></Line>
           </HeroHeading>

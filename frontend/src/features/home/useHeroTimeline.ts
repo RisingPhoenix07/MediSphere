@@ -28,6 +28,7 @@ function buildTimeline(hero: HTMLElement) {
     .fromTo(beat('benefit-icon'), { y: 4, opacity: 0 }, { y: 0, opacity: 1, duration: .10, stagger: .052 }, 'benefits')
     .fromTo(beat('benefit-copy'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .105, stagger: .052 }, 'benefits+=.04')
     .fromTo(beat('benefit-rule'), { scaleY: 0 }, { scaleY: 1, duration: .10, stagger: .052 }, 'benefits+=.04')
+    .fromTo(beat('ambient-fade'), { opacity: 1 }, { opacity: .25, duration: .14, ease: 'none' }, .86)
     .fromTo(beat('progress'), { scaleX: 0 }, { scaleX: .94, duration: .94, ease: 'none' }, 0)
     .to(beat('progress'), { scaleX: 1, duration: .06, ease: 'none' }, 'feature-transition');
 
