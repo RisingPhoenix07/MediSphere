@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { isPageRequest } from '../scripts/page-requests';
 import DirectoryRoute from '../src/features/directory/DirectoryRoute';
+import { nearbySupportedCity } from '../src/features/directory/city-proximity';
 import HomePage, { medicineSearchTarget } from '../src/features/home/HomePage';
 import Link, { isPlainLinkClick } from '../src/router/Link';
 import { RouterProvider } from '../src/router/RouterProvider';
@@ -11,6 +12,13 @@ import { canonicalHref, readRoute, routeHref } from '../src/router/url';
 
 const origin = 'https://medisphere.test';
 const url = (path: string) => new URL(path, origin);
+
+test('location detection selects a nearby supported city only for usable coordinates', () => {
+  expect(nearbySupportedCity({ latitude: 23.815, longitude: 90.41, accuracy: 50 })).toBe('Dhaka');
+  expect(nearbySupportedCity({ latitude: 22.35, longitude: 91.8, accuracy: 50 })).toBe('Chattogram');
+  expect(nearbySupportedCity({ latitude: 23.815, longitude: 90.41, accuracy: 20_000 })).toBeUndefined();
+  expect(nearbySupportedCity({ latitude: 0, longitude: 0, accuracy: 25 })).toBeUndefined();
+});
 
 function browserAt(path: string, preferredHistoryState: unknown = null) {
   const entries = [{ url: url(path), state: preferredHistoryState }];
@@ -204,7 +212,9 @@ describe('homepage and links', () => {
     expect(page).toContain('id="medicine-search"');
     expect(page).toContain('Skip to search');
     expect(page).toContain('href="#services"');
-    expect(page.match(/data-hero-beat="heading-line"/g)).toHaveLength(3);
+    expect(page.match(/class="hero-line"/g)).toHaveLength(3);
+    expect(page).toContain('All in One Place.');
+    expect(page).not.toContain('data-hero-beat="search-shell"');
     expect(page).toContain('href="/pharmacies"');
     expect(page).toContain('href="/ambulance"');
     expect(page).toContain('href="/medicines"');

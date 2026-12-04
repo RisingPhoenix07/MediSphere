@@ -5,6 +5,7 @@ import MedicineSearchInput from '../directory/MedicineSearchInput';
 import Link from '../../router/Link';
 import { routeHref } from '../../router/url';
 import BenefitStrip from './BenefitStrip';
+import HeroBackdrop from './HeroBackdrop';
 import useHeroTimeline from './useHeroTimeline';
 import './hero.css';
 
@@ -17,7 +18,7 @@ type HeroProps = {
 };
 
 function Line({ children }: { children: ReactNode }) {
-  return <span className="hero-line"><span data-hero-beat="heading-line">{children}</span></span>;
+  return <span className="hero-line">{children}</span>;
 }
 
 export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath }: HeroProps) {
@@ -39,6 +40,7 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
 
   return <section ref={root} className="hero home-hero" aria-labelledby="hero-title">
     <div className="hero-stage">
+      <HeroBackdrop/>
       <div className="container hero-stage-inner">
         {!staticView && <div className="hero-stage-tools">
           <div className="hero-stage-progress" aria-hidden="true">
@@ -50,22 +52,22 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
           {serviceLink('ambulance', <><Icon name="ambulance" size={16}/> Ambulance</>)}
         </div>}
         <div className="hero-copy">
-          <p className="eyebrow"><span className="hero-eyebrow-text" data-hero-beat="eyebrow">Your local healthcare partner</span><i data-hero-beat="eyebrow-line" aria-hidden="true"/></p>
+          <p className="eyebrow"><span className="hero-eyebrow-text">Your local healthcare partner</span><i aria-hidden="true"/></p>
           <HeroHeading className="home-hero-title" id="hero-title" immediate>
             <Line>Find Medicines, Nearby{' '}</Line>
             <Line>Pharmacies &amp; Ambulance{' '}</Line>
-            <Line>Services — <span className="hero-title-accent" data-hero-beat="accent">All in One Place</span></Line>
+            <Line>Services — <span className="hero-title-accent">All in One Place.</span></Line>
           </HeroHeading>
-          <div className="hero-description-mask"><p className="hero-description" data-hero-beat="description">Search medicines, compare prices, locate nearby pharmacies, or find ambulance services when you need them.</p></div>
-          <div className="hero-search-layer" data-hero-beat="search-shell">
+          <p className="hero-description">Search medicines, compare prices, locate nearby pharmacies, or find ambulance services when you need them.</p>
+          <div className="hero-search-layer">
             {staticView ? <div className="search-form">
               <Icon name="search" size={25}/><input aria-label="Search for a medicine" placeholder={inputPlaceholder} disabled/>
               <a className="button primary" href={staticBasePath + routeHref({ page: 'medicines' }) + '/'}>Search</a>
             </div> : <HeroSearch className="search-form" role="search" onSubmit={search}>
-              <span className="hero-search-icon" data-hero-beat="search-icon"><Icon name="search" size={25}/></span>
+              <span className="hero-search-icon"><Icon name="search" size={25}/></span>
               <label htmlFor="medicine-search" className="sr-only">Search for a medicine</label>
-              <MedicineSearchInput id="medicine-search" data-hero-beat="search-input" placeholder={inputPlaceholder} value={query} onValueChange={onQueryChange} required maxLength={100}/>
-              <button className="button primary" type="submit" data-hero-beat="search-button">Search</button>
+              <MedicineSearchInput id="medicine-search" placeholder={inputPlaceholder} value={query} onValueChange={onQueryChange} required maxLength={100}/>
+              <button className="button primary" type="submit">Search</button>
             </HeroSearch>}
           </div>
           <div className="quick-actions">

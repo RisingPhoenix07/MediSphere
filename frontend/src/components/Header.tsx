@@ -6,7 +6,7 @@ import { tween } from '../motion/tokens';
 import { useCurrentPage } from '../router/RouterProvider';
 import Icon from './Icon';
 import Link from '../router/Link';
-import { cities } from '../features/directory/public-locations';
+import LocationSelector from './LocationSelector';
 import type { City } from '../features/directory/public-locations';
 import type { NavigationTarget } from '../router/router.types';
 
@@ -38,13 +38,7 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
         </Link>)}
       </nav>
       <div className="header-actions">
-        <label className="location">
-          <Icon name="pin" size={20}/><span className="sr-only">Select city</span>
-          <select value={city} onChange={event => {
-            const next = cities.find(option => option === event.target.value);
-            if (next) onCityChange(next);
-          }}>{cities.map(option => <option key={option}>{option}</option>)}</select><Icon name="chevron" size={15}/>
-        </label>
+        <LocationSelector key={page} city={city} onCityChange={onCityChange}/>
         <Link className="button primary login" to={{ page: 'login' }} markActive onNavigate={closeMenu}>Log In</Link>
       </div>
     </div>

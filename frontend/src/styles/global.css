@@ -34,9 +34,6 @@ h1,h2,p { margin: 0; }
 .nav-link.active, .nav-link:hover { color: var(--primary); }
 .nav-indicator { position: absolute; bottom: 15px; height: 2px; background: var(--primary); left: 0; right: 0; border-radius: 2px; }
 .header-actions { display: flex; align-items: center; gap: 22px; }
-.location { display: flex; align-items: center; gap: 6px; font-size: 15px; }
-.location select { appearance: none; border: 0; background: transparent; color: #101b32; font-weight: 600; cursor: pointer; max-width: 112px; }
-.location > svg:last-child { pointer-events: none; }
 .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 9px; padding: 12px 24px; font-size: 15px; font-weight: 650; white-space: nowrap; transition: background-color .16s ease, border-color .16s ease; }
 .primary { color: #fff; background: var(--primary); }
 .primary:hover { background: var(--primary-dark); }
@@ -128,10 +125,6 @@ h1 span { color: var(--primary); }
   .brand img { width: 40px; height: 40px; }
   .header-inner { gap: 8px; }
   .header-actions { gap: 8px; }
-  .location { font-size: 12px; gap: 2px; }
-  .location > svg:first-child { width: 15px; }
-  .location select { max-width: 73px; }
-  .location > svg:last-child { width: 12px; }
   .login { padding: 8px 11px; font-size: 12px; }
   .menu-toggle { padding: 5px; }
   .hero-copy { padding-block: 30px 23px; text-align: start; }

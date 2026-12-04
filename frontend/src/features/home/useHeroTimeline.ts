@@ -10,40 +10,24 @@ function buildTimeline(hero: HTMLElement) {
   const timeline = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
 
   timeline
-    .addLabel('eyebrow', 0)
-    .addLabel('headline', .07)
-    .addLabel('description', .30)
-    .addLabel('search', .40)
-    .addLabel('quick-actions', .58)
-    .addLabel('benefits', .79)
+    .addLabel('quick-actions', .025)
+    .addLabel('benefits', .57)
     .addLabel('feature-transition', .94);
 
-  timeline
-    .fromTo(beat('eyebrow'), { y: 6, opacity: .88 }, { y: 0, opacity: 1, duration: .07 }, 'eyebrow')
-    .fromTo(beat('eyebrow-line'), { scaleX: .15 }, { scaleX: 1, duration: .08 }, 'eyebrow')
-    .fromTo(beat('heading-line'), { yPercent: 110 }, { yPercent: 0, duration: .13, stagger: .04 }, 'headline')
-    .fromTo(beat('accent'), { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .065 }, 'headline+=.16')
-    .fromTo(beat('description'), { y: 9, opacity: 0 }, { y: 0, opacity: 1, duration: .085 }, 'description')
-    .fromTo(beat('search-shell'), { y: 5, opacity: 0, pointerEvents: 'none' }, { y: 0, opacity: 1, duration: .16 }, 'search')
-    .fromTo(beat('search-icon'), { x: -7, opacity: 0 }, { x: 0, opacity: 1, duration: .06 }, 'search+=.055')
-    .fromTo(beat('search-input'), { opacity: 0 }, { opacity: 1, duration: .07 }, 'search+=.085')
-    .fromTo(beat('search-button'), { x: -6, opacity: 0 }, { x: 0, opacity: 1, duration: .052 }, 'search+=.116')
-    .set(beat('search-shell'), { pointerEvents: 'auto' }, 'search+=.17');
-
   beat('action').forEach((action, index) => {
-    const time = index * .055;
+    const time = index * .145;
     timeline
       .fromTo(action, { y: 3, opacity: 0, pointerEvents: 'none' },
-        { y: 0, opacity: 1, duration: .085 }, `quick-actions+=${time}`)
-      .fromTo(action.querySelector('svg'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .045 }, `quick-actions+=${time + .02}`)
-      .fromTo(action.querySelector('span'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .05 }, `quick-actions+=${time + .035}`)
-      .set(action, { pointerEvents: 'auto' }, `quick-actions+=${time + .085}`);
+        { y: 0, opacity: 1, duration: .17 }, `quick-actions+=${time}`)
+      .fromTo(action.querySelector('svg'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .10 }, `quick-actions+=${time + .02}`)
+      .fromTo(action.querySelector('span'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .11 }, `quick-actions+=${time + .035}`)
+      .set(action, { pointerEvents: 'auto' }, `quick-actions+=${time + .17}`);
   });
 
   timeline
-    .fromTo(beat('benefit-icon'), { y: 4, opacity: 0 }, { y: 0, opacity: 1, duration: .035, stagger: .016 }, 'benefits')
-    .fromTo(beat('benefit-copy'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .04, stagger: .016 }, 'benefits+=.012')
-    .fromTo(beat('benefit-rule'), { scaleY: 0 }, { scaleY: 1, duration: .035, stagger: .016 }, 'benefits+=.012')
+    .fromTo(beat('benefit-icon'), { y: 4, opacity: 0 }, { y: 0, opacity: 1, duration: .10, stagger: .052 }, 'benefits')
+    .fromTo(beat('benefit-copy'), { y: 3, opacity: 0 }, { y: 0, opacity: 1, duration: .105, stagger: .052 }, 'benefits+=.04')
+    .fromTo(beat('benefit-rule'), { scaleY: 0 }, { scaleY: 1, duration: .10, stagger: .052 }, 'benefits+=.04')
     .fromTo(beat('progress'), { scaleX: 0 }, { scaleX: .94, duration: .94, ease: 'none' }, 0)
     .to(beat('progress'), { scaleX: 1, duration: .06, ease: 'none' }, 'feature-transition');
 
@@ -52,7 +36,6 @@ function buildTimeline(hero: HTMLElement) {
 
 export default function useHeroTimeline(staticView: boolean) {
   const root = useRef<HTMLElement>(null);
-  const master = useRef<gsap.core.Timeline | null>(null);
   const present = useIsPresent();
   const { reduced } = useContext(MotionSettings);
 
@@ -69,6 +52,7 @@ export default function useHeroTimeline(staticView: boolean) {
     let headerHeight = 0;
     let viewportWidth = 0;
     let scene: gsap.Context | undefined;
+    let mode: string | undefined;
     let frame = 0;
 
     function syncLayout() {
@@ -82,34 +66,35 @@ export default function useHeroTimeline(staticView: boolean) {
       viewportWidth = nextWidth;
       main?.style.setProperty('--home-header-height', `${headerHeight}px`);
 
-      if (reduced || !wide.matches || content.offsetHeight + 2 > available) {
-        scene?.revert();
-        scene = undefined;
-        master.current = null;
-        delete hero.dataset.heroMotion;
-        hero.style.removeProperty('--hero-stage-height');
-        return;
-      }
+      if (reduced) return;
 
-      hero.style.setProperty('--hero-stage-height', `${available}px`);
-      if (scene) {
+      const pinned = wide.matches && content.offsetHeight + 2 <= available;
+      const nextMode = pinned ? 'pinned' : 'flow';
+      if (pinned) hero.style.setProperty('--hero-stage-height', `${available}px`);
+      else hero.style.removeProperty('--hero-stage-height');
+
+      if (mode === nextMode) {
         if (resized) ScrollTrigger.refresh();
         return;
       }
 
+      scene?.revert();
       gsap.registerPlugin(ScrollTrigger);
-      hero.dataset.heroMotion = 'pinned';
+      mode = nextMode;
+      hero.dataset.heroMotion = nextMode;
       scene = gsap.context(() => {
-        const timeline = buildTimeline(hero);
-        master.current = timeline;
         ScrollTrigger.create({
           trigger: hero,
-          pin: stage,
-          pinSpacing: true,
+          pin: pinned ? stage : false,
+          pinSpacing: pinned,
           start: () => `top ${headerHeight}px`,
-          end: () => `+=${Math.round(gsap.utils.clamp(300, 620, available * .68))}`,
-          animation: timeline,
-          // The playhead must finish at the pin end even after a fast scroll.
+          end: () => {
+            const distance = pinned
+              ? gsap.utils.clamp(200, 340, available * .42)
+              : gsap.utils.clamp(115, 245, available * .34);
+            return `+=${Math.round(distance)}`;
+          },
+          animation: buildTimeline(hero),
           scrub: true,
         });
       }, hero);
@@ -130,7 +115,6 @@ export default function useHeroTimeline(staticView: boolean) {
       window.removeEventListener('resize', scheduleLayout);
       cancelAnimationFrame(frame);
       scene?.revert();
-      master.current = null;
       delete hero.dataset.heroMotion;
       hero.style.removeProperty('--hero-stage-height');
       main?.style.removeProperty('--home-header-height');
@@ -139,15 +123,11 @@ export default function useHeroTimeline(staticView: boolean) {
 
   function skipToSearch() {
     const input = root.current?.querySelector<HTMLInputElement>('#medicine-search');
-    const timeline = master.current;
-    const trigger = timeline?.scrollTrigger;
-    if (timeline && trigger) {
-      const searchReady = timeline.labels['quick-actions'] / timeline.duration();
-      window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * searchReady, behavior: 'instant' });
-      ScrollTrigger.update();
-    }
-    if (input && !trigger) input.scrollIntoView({ block: 'center' });
-    input?.focus({ preventScroll: true });
+    if (!input) return;
+    const bounds = input.getBoundingClientRect();
+    const headerBottom = document.querySelector('.home-header')?.getBoundingClientRect().bottom ?? 0;
+    if (bounds.top < headerBottom || bounds.bottom > window.innerHeight) input.scrollIntoView({ block: 'center' });
+    input.focus({ preventScroll: true });
   }
 
   return { root, skipToSearch };
