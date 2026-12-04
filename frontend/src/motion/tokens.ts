@@ -18,3 +18,13 @@ export const reveal: Variants = {
   hidden: { opacity: .85, y: 8 },
   visible: { opacity: 1, y: 0, transition: tween('standard') },
 };
+
+export const medicineHeroItem: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: tween('standard') },
+};
+
+export const medicineHeroSequence: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.04 } },
+};

@@ -212,7 +212,7 @@ h1 span { color: var(--primary); }
 .service-card-motion > .service-card { width: 100%; height: 100%; }
 .modal-animate[open] { animation: dialog-enter var(--motion-standard) both; }
 @keyframes dialog-enter {
-  from { opacity: .65; transform: translateY(6px); }
+  from { opacity: 0; transform: scale(.98); }
 }
 
 .search-form { position: relative; }

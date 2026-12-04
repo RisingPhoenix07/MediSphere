@@ -54,8 +54,8 @@ function AmbulanceSummary({ item }: { item: Ambulance }) {
   </div>;
 }
 
-export default function ListingCard({ item, onDetails, onPrimary, inCart, selected, ref }: {
-  item: Listing; onDetails: () => void; onPrimary: () => void; inCart: boolean; selected: boolean; ref?: Ref<HTMLElement>;
+export default function ListingCard({ item, onDetails, onPrimary, inCart, selected, entranceIndex = 0, ref }: {
+  item: Listing; onDetails: () => void; onPrimary: () => void; inCart: boolean; selected: boolean; entranceIndex?: number; ref?: Ref<HTMLElement>;
 }) {
   const { reduced } = useContext(MotionSettings);
   const article = useRef<HTMLElement>(null);
@@ -73,10 +73,12 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;
   }} inert={!present} className={`listing-card ${item.kind}-card${selected ? ' is-selected' : ''}`}
-    layout={animated && visible ? 'position' : false} transition={{ layout: tween('layout'), opacity: tween('micro') }}
-    initial={animated ? { opacity: .85 } : false} animate={{ opacity: 1 }}
-    exit={animated && visible ? { opacity: 0 } : undefined}>
-    {item.image ? <img className="listing-image" src={item.image} alt="" width={144} height={104}/> :
+    layout={animated && visible ? 'position' : false}
+    transition={{ layout: tween('layout'), opacity: tween('standard'), y: tween('standard'), delay: item.kind === 'medicine' ? entranceIndex * .035 : 0 }}
+    initial={animated ? { opacity: 0, y: item.kind === 'medicine' ? 12 : 0 } : false} animate={{ opacity: 1, y: 0 }}
+    whileHover={item.kind === 'medicine' && !reduced ? { y: -3, transition: tween('micro') } : undefined}
+    exit={animated && visible ? { opacity: 0, transition: tween('micro') } : undefined}>
+    {item.image ? <div className="listing-image"><img src={item.image} alt="" width={144} height={104}/></div> :
       <div className="listing-image image-placeholder"><Icon name={listingIcons[item.kind]} size={30}/></div>}
     {item.kind === 'medicine' ? <MedicineSummary item={item}/> :
       item.kind === 'pharmacy' ? <PharmacySummary item={item}/> : <>
@@ -91,13 +93,16 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
       <span><Icon name="store" size={13}/>{item.provider}</span><span><Icon name="pin" size={12}/>{item.distance} km</span>
     </div>}
     <div className="listing-buttons">
-      <button className="button secondary" type="button" onClick={onDetails}>View Details<span className="sr-only"> for {item.name}</span></button>
-      <button data-in-cart={item.kind === "medicine" && inCart || undefined} aria-pressed={item.kind === "pharmacy" ? selected : undefined}
+      <m.button className="button secondary" type="button" onClick={onDetails} whileTap={item.kind === 'medicine' && !reduced ? { scale: .97 } : undefined}>View Details<span className="sr-only"> for {item.name}</span></m.button>
+      <m.button data-in-cart={item.kind === "medicine" && inCart || undefined} aria-pressed={item.kind === "pharmacy" ? selected : undefined}
         className={`button ${item.kind === 'ambulance' ? 'danger' : 'primary'}`} type="button" onClick={onPrimary}
+        whileTap={item.kind === 'medicine' && !reduced ? { scale: .97 } : undefined}
         disabled={item.kind === 'medicine' && item.stock === 'Out of Stock'}>
-        {'icon' in primary && <Icon name={primary.icon} size={13}/>}
+        {'icon' in primary && <m.span key={item.kind === 'medicine' && inCart ? 'confirmed' : 'default'}
+          className="listing-action-icon" initial={item.kind === 'medicine' && inCart && !reduced ? { scale: .6, opacity: 0 } : false}
+          animate={{ scale: 1, opacity: 1 }} transition={tween('micro')}><Icon name={item.kind === 'medicine' && inCart ? 'check' : primary.icon} size={13}/></m.span>}
         {item.kind === 'medicine' && item.stock === 'Out of Stock' ? 'Unavailable' : primary.label}<span className="sr-only"> for {item.name}</span>
-      </button>
+      </m.button>
     </div>
   </m.article>;
 }

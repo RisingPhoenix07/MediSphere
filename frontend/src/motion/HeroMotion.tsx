@@ -1,5 +1,4 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
-import type { ComponentPropsWithoutRef } from 'react';
 import type { HTMLMotionProps } from 'motion/react';
 import * as m from 'motion/react-m';
 import { MotionSettings } from './MotionProvider';
@@ -22,9 +21,9 @@ export function HeroArtwork({ className, image, immediate = false }: {
   </m.div>;
 }
 
-export function HeroHeading({ immediate, ...props }: ComponentPropsWithoutRef<'h1'> & { immediate?: boolean }) {
+export function HeroHeading({ immediate, ...props }: HTMLMotionProps<'h1'> & { immediate?: boolean }) {
   const { reduced } = useContext(MotionSettings);
-  return <h1 {...props} className={[props.className, !reduced && !immediate && 'hero-heading-enter'].filter(Boolean).join(' ')}/>;
+  return <m.h1 {...props} className={[props.className, !props.variants && !reduced && !immediate && 'hero-heading-enter'].filter(Boolean).join(' ')}/>;
 }
 
 export function HeroSearch({ immediate, ...props }: HTMLMotionProps<'form'> & { immediate?: boolean }) {

@@ -83,6 +83,7 @@ export default function DirectoryFilters({ kind, items, selected, price, sort, o
       <button type="button" className="text-button clear-filters" onClick={onClear}>Clear All</button>
     </div>
     <div id="filter-controls">
+      <div className="filter-controls-inner">
       {filters[kind].map((group, index) => <div key={group.label}>
         <Choices group={group} choicesFrom={items} selected={selected[group.label] ?? []} onChange={values => onFilter(group.label, values)}/>
         {index === 1 && kind !== 'pharmacy' && <PriceFilter kind={kind} price={price} onChange={onPrice}/>}
@@ -91,6 +92,7 @@ export default function DirectoryFilters({ kind, items, selected, price, sort, o
         <summary>Sort By<Icon name="chevron" size={15}/></summary>
         <SortSelect kind={kind} value={sort} onChange={onSort}/>
       </details>
+      </div>
     </div>
   </aside>;
 }
