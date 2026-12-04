@@ -136,7 +136,7 @@ h1 span { color: var(--primary); }
 @media (max-width: 640px) {
   .container { width: calc(100% - 32px); }
   .brand { font-size: 22px; letter-spacing: -1px; gap: 5px; }
-  .brand svg { width: 32px; height: 32px; }
+  .brand img { width: 32px; height: 32px; }
   .header-inner { gap: 8px; }
   .header-actions { gap: 8px; }
   .location { font-size: 12px; gap: 2px; }

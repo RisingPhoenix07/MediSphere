@@ -2,6 +2,8 @@
 
 `frontend/src/main.tsx` creates the browser router and mounts `App.tsx`. `RouterProvider` exposes the store to `MainLayout`, route links, and the outlet. The layout keeps the header, main landmark, and footer mounted. The outlet renders Home, the directory route adapter, or a lazy status page. The directory adapter is eager because it also handles Ambulance.
 
+The header home link and browser tab icon share the emblem in `frontend/src/assets/medisphere-mark.svg`. The header displays the MediSphere wordmark as text.
+
 `router/routes.ts` defines paths and titles. `router/url.ts` parses and canonicalizes approved public payloads. `router/history.ts` manages the History API and restores scroll position. `CommitNavigation` updates route focus and scroll when destination content commits. The Bun build emits static entry HTML for each route and a 404 fallback. Navigation links retain real URLs for modified clicks and opening new tabs.
 
 `DirectoryRoute` translates the typed route payload into UI filters and navigation callbacks. `DirectoryPage` composes filters, cards, map, and dialogs with shared sample data. `DirectoryPreferences` retains local sort, filters, price range, and view mode by directory for the SPA session, plus the submitted pharmacy search. Public filters travel in the URL. Free-text medicine searches follow the router’s existing memory-only rules and clear on history traversal. Ambulance pickup text remains local to the mounted route. Selection, dialogs, and cart contents live in the active directory.

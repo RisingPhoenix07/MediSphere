@@ -1,5 +1,6 @@
 import * as m from 'motion/react-m';
 import { useContext, useState } from 'react';
+import medisphereMark from '../assets/medisphere-mark.svg';
 import { MotionSettings } from '../motion/MotionProvider';
 import { tween } from '../motion/tokens';
 import { useCurrentPage } from '../router/RouterProvider';
@@ -26,7 +27,7 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
   return <header className="site-header">
     <div className="container header-inner">
       <Link to={{ page: 'home' }} className="brand" aria-label="MediSphere home" onNavigate={closeMenu}>
-        <svg width="43" height="43" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="16" width="40" height="16" rx="7" fill="#0862c6"/><rect x="16" y="4" width="16" height="40" rx="7" fill="#0862c6"/><path d="M24 8v13h13a4 4 0 0 1 0 8H24a4 4 0 0 1-4-4V8z" fill="#48c3b8"/><path d="M24 15v18M15 24h18" stroke="white" strokeWidth="5" strokeLinecap="round"/></svg>
+        <img src={medisphereMark} width="43" height="43" alt="" />
         <span>MediSphere</span>
       </Link>
       <button className="icon-button menu-toggle" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'}/></button>
