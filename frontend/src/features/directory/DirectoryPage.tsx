@@ -14,7 +14,6 @@ import { normalizeMedicineText } from './public-medicines';
 import medicineHero from '../../assets/directory/medicine-hero.webp';
 import pharmacyHero from '../../assets/directory/pharmacy-hero.webp';
 import ambulanceHero from '../../assets/directory/ambulance-hero.webp';
-import './directory.css';
 
 const heroImages = { medicine: medicineHero, pharmacy: pharmacyHero, ambulance: ambulanceHero };
 

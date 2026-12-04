@@ -18,7 +18,20 @@ bun run preview
 
 Run the dev server or production preview separately. Each normally listens on port 3000. The dev server uses [Bun's HTML bundler and hot reload](https://bun.com/docs/bundler/fullstack).
 
-Deploy `dist/` at the site's root. The build writes direct-entry HTML for every static route, the legacy `/find-medicine` URL, and `404.html`. The Bun preview serves the app with an HTTP 404 for unknown document routes and ordinary 404s for missing assets and APIs. If using a different static host, configure it to serve directory indexes and use `404.html` for unknown document requests. Any future registered dynamic pages will need document rewrites on that host. Serve non-page requests through the host's normal asset or API handling.
+## Deploy to GitHub Pages
+
+In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source. A repository admin or maintainer must do this once. See [GitHub's Pages setup instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow).
+
+Push to `main` or run **Deploy GitHub Pages** from the Actions tab. The workflow installs the locked dependencies, checks the frontend, and publishes `frontend/dist/`. It uses the base path supplied by GitHub Pages, which is `/MediSphere` at the repository's default Pages URL. GitHub Pages serves the static frontend. The future Go API will need its own host.
+
+To preview the project site locally, run these commands from `frontend/` and open the URL printed by the preview server.
+
+```sh
+PAGES_BASE_PATH=/MediSphere bun run build
+PAGES_BASE_PATH=/MediSphere bun run preview
+```
+
+The build writes direct-entry HTML for every static route, the legacy `/find-medicine` URL, and `404.html`. The Bun preview serves the app with an HTTP 404 for unknown document routes and ordinary 404s for missing assets and APIs. On other static hosts, enable directory indexes and configure `404.html` for unknown document requests. Future dynamic routes need prerendered HTML or host-level document rewrites for successful direct loads.
 
 ## Pages and payloads
 

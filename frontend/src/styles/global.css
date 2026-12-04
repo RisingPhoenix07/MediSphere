@@ -1,3 +1,5 @@
+@import '../features/directory/directory.css';
+
 :root {
   font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
   color: #101b32; background: #fff; font-synthesis: none;
