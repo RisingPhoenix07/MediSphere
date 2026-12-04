@@ -16,7 +16,11 @@ kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         moduleName = "medispherePharmacy"
-        browser()
+        browser {
+            commonWebpackConfig {
+                outputFileName = "medispherePharmacy.js"
+            }
+        }
         binaries.executable()
     }
 
@@ -39,6 +43,11 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
+            implementation("androidx.camera:camera-camera2:1.4.2")
+            implementation("androidx.camera:camera-lifecycle:1.4.2")
+            implementation("androidx.camera:camera-view:1.4.2")
+            implementation("com.google.mlkit:barcode-scanning:17.3.0")
             implementation(libs.ktor.client.okhttp)
         }
 
