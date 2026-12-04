@@ -2,14 +2,18 @@ import { useContext } from 'react';
 import type { HTMLMotionProps } from 'motion/react';
 import * as m from 'motion/react-m';
 import { MotionSettings } from './MotionProvider';
-import { tween } from './tokens';
+import { accentEntrance, tween } from './tokens';
 
-export function HeroArtwork({ className, image, immediate = false }: {
-  className: string; image: string; immediate?: boolean;
+export function HeroArtwork({ className, image, standalone = false }: {
+  className: string; image: string; standalone?: boolean;
 }) {
   const { reduced } = useContext(MotionSettings);
-  return <m.div layout={reduced || immediate ? false : true}
-    layoutId={reduced || immediate ? undefined : "route-hero-art"} transition={tween('shared')} className={className} aria-hidden="true" style={{ backgroundImage: `url("${image}")` }}/>;
+  const shared = !reduced && !standalone;
+  return <m.div layout={shared}
+    {...(!reduced && standalone ? accentEntrance : {})}
+    layoutId={shared ? 'route-hero-art' : undefined}
+    transition={tween(standalone ? 'standard' : 'shared')}
+    className={className} aria-hidden="true" style={{ backgroundImage: `url("${image}")` }}/>;
 }
 
 export function HeroHeading({ immediate, ...props }: HTMLMotionProps<'h1'> & { immediate?: boolean }) {

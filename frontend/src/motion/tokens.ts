@@ -19,12 +19,26 @@ export const reveal: Variants = {
   visible: { opacity: 1, y: 0, transition: tween('standard') },
 };
 
-export const medicineHeroItem: Variants = {
+export const directoryHeroItem: Variants = {
   hidden: { opacity: 0, y: 8 },
   visible: { opacity: 1, y: 0, transition: tween('standard') },
 };
 
-export const medicineHeroSequence: Variants = {
+export const directoryHeroSequence: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.04 } },
+};
+
+// The shared search form gets its position from layout projection.
+export const directorySearchReveal: Variants = {
+  hidden: { opacity: .65 },
+  visible: { opacity: 1, transition: tween('standard') },
+};
+
+export const listingStagger = .035;
+export const buttonPress = { scale: .97, transition: tween('instant') };
+
+export const accentEntrance = {
+  initial: { opacity: .7, y: 4 },
+  animate: { opacity: 1, y: 0 },
 };

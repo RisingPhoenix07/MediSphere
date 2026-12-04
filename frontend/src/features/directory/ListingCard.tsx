@@ -3,7 +3,7 @@ import type { Ref } from 'react';
 import { useInView, useIsPresent } from 'motion/react';
 import * as m from 'motion/react-m';
 import { MotionSettings } from '../../motion/MotionProvider';
-import { tween } from '../../motion/tokens';
+import { accentEntrance, buttonPress, listingStagger, tween } from '../../motion/tokens';
 import Icon from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
 import { formatNumber, taka } from './directory.data';
@@ -60,6 +60,7 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
   const { reduced } = useContext(MotionSettings);
   const article = useRef<HTMLElement>(null);
   const animated = !reduced && item.kind !== 'ambulance';
+  const animateAmbulanceImage = !reduced && item.kind === 'ambulance';
   const visible = useInView(article);
   const present = useIsPresent();
   const action = {
@@ -74,12 +75,15 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
     else if (ref) ref.current = node;
   }} inert={!present} className={`listing-card ${item.kind}-card${selected ? ' is-selected' : ''}`}
     layout={animated && visible ? 'position' : false}
-    transition={{ layout: tween('layout'), opacity: tween('standard'), y: tween('standard'), delay: item.kind === 'medicine' ? entranceIndex * .035 : 0 }}
-    initial={animated ? { opacity: 0, y: item.kind === 'medicine' ? 12 : 0 } : false} animate={{ opacity: 1, y: 0 }}
-    whileHover={item.kind === 'medicine' && !reduced ? { y: -3, transition: tween('micro') } : undefined}
+    transition={{ ...tween('standard'), layout: tween('layout') }}
+    initial={animated ? { opacity: 0, y: 12 } : false}
+    animate={animated ? { opacity: 1, y: 0, transition: { ...tween('standard'), delay: entranceIndex * listingStagger } } : undefined}
     exit={animated && visible ? { opacity: 0, transition: tween('micro') } : undefined}>
-    {item.image ? <div className="listing-image"><img src={item.image} alt="" width={144} height={104}/></div> :
-      <div className="listing-image image-placeholder"><Icon name={listingIcons[item.kind]} size={30}/></div>}
+    <m.div className={item.image ? 'listing-image' : 'listing-image image-placeholder'}
+      {...(animateAmbulanceImage ? accentEntrance : {})}
+      transition={animateAmbulanceImage ? { ...tween('standard'), delay: entranceIndex * listingStagger } : undefined}>
+      {item.image ? <img src={item.image} alt="" width={144} height={104}/> : <Icon name={listingIcons[item.kind]} size={30}/>}
+    </m.div>
     {item.kind === 'medicine' ? <MedicineSummary item={item}/> :
       item.kind === 'pharmacy' ? <PharmacySummary item={item}/> : <>
         <AmbulanceSummary item={item}/>
@@ -93,10 +97,10 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
       <span><Icon name="store" size={13}/>{item.provider}</span><span><Icon name="pin" size={12}/>{item.distance} km</span>
     </div>}
     <div className="listing-buttons">
-      <m.button className="button secondary" type="button" onClick={onDetails} whileTap={item.kind === 'medicine' && !reduced ? { scale: .97 } : undefined}>View Details<span className="sr-only"> for {item.name}</span></m.button>
+      <m.button className="button secondary" type="button" onClick={onDetails} whileTap={animated ? buttonPress : undefined}>View Details<span className="sr-only"> for {item.name}</span></m.button>
       <m.button data-in-cart={item.kind === "medicine" && inCart || undefined} aria-pressed={item.kind === "pharmacy" ? selected : undefined}
         className={`button ${item.kind === 'ambulance' ? 'danger' : 'primary'}`} type="button" onClick={onPrimary}
-        whileTap={item.kind === 'medicine' && !reduced ? { scale: .97 } : undefined}
+        whileTap={animated ? buttonPress : undefined}
         disabled={item.kind === 'medicine' && item.stock === 'Out of Stock'}>
         {'icon' in primary && <m.span key={item.kind === 'medicine' && inCart ? 'confirmed' : 'default'}
           className="listing-action-icon" initial={item.kind === 'medicine' && inCart && !reduced ? { scale: .6, opacity: 0 } : false}

@@ -3,7 +3,7 @@ import * as m from 'motion/react-m';
 import { HeroArtwork, HeroHeading, HeroSearch } from '../../motion/HeroMotion';
 import { useContext, useLayoutEffect, useState } from 'react';
 import { MotionSettings } from '../../motion/MotionProvider';
-import { medicineHeroItem, medicineHeroSequence, tween } from '../../motion/tokens';
+import { accentEntrance, buttonPress, directoryHeroItem, directoryHeroSequence, directorySearchReveal, listingStagger, tween } from '../../motion/tokens';
 import AnimatedStatNumber from './AnimatedStatNumber';
 import Icon from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
@@ -60,7 +60,7 @@ function matchesQuery(item: Listing, query: string) {
   return normalizeMedicineText(query).split(/\s+/).every(word => haystack.includes(word));
 }
 
-type Stat = { icon: IconName; title: string; text: string; value?: string; count?: number; price?: number };
+type Stat = { icon: IconName; title: string; text: string; value?: string; count?: number; detailCount?: number; price?: number };
 function statsFor(kind: DirectoryKind, items: Listing[], city: string): Stat[] {
   if (kind === 'medicine') {
     const inStock = items.filter(item => item.kind === 'medicine' && item.stock !== 'Out of Stock');
@@ -75,9 +75,9 @@ function statsFor(kind: DirectoryKind, items: Listing[], city: string): Stat[] {
     const open = items.filter(item => item.kind === 'pharmacy' && item.open).length;
     const delivery = items.filter(item => item.kind === 'pharmacy' && item.freeDelivery).length;
     return [
-      { icon: 'store', title: `${items.length} Pharmacies Found`, text: `In and around ${city}` },
-      { icon: 'clock', title: `${open} Open Now`, text: 'Pharmacies with sample opening hours' },
-      { icon: 'truck', title: 'Free Delivery', text: `Available at ${delivery} sample locations` },
+      { icon: 'store', title: 'Pharmacies Found', count: items.length, text: `In and around ${city}` },
+      { icon: 'clock', title: 'Open Now', count: open, text: 'Pharmacies with sample opening hours' },
+      { icon: 'truck', title: 'Free Delivery', detailCount: delivery, text: 'sample locations' },
     ];
   }
   const arrival = items.filter(item => item.kind === 'ambulance' && item.available && item.arrival <= 15).length;
@@ -90,7 +90,7 @@ function statsFor(kind: DirectoryKind, items: Listing[], city: string): Stat[] {
 }
 
 function ListingDetails({ item, request, onClose }: { item: Listing; request: boolean; onClose: () => void }) {
-  return <Modal immediate={item.kind === "ambulance"} title={item.name} onClose={onClose}>
+  return <Modal immediate={item.kind === 'ambulance' && request} title={item.name} onClose={onClose}>
     <p className="demo-note">{request ? 'This is a sample listing. Ambulance booking and dispatch are unavailable here.' : 'Sample listing for the MediSphere prototype.'}</p>
     {item.kind === 'medicine' && <>
       <p>{item.generic} · {item.strength} · {item.category}</p>
@@ -120,7 +120,7 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
 }) {
   const content = pageContent[kind];
   const { reduced } = useContext(MotionSettings);
-  const medicineMotion = kind === 'medicine' && !reduced;
+  const directoryMotion = kind !== 'ambulance' && !reduced;
   const defaultPrice = kind === 'pharmacy' ? [0, 0] as const : priceLimits[kind];
   const preferences = useContext(DirectoryPreferences);
   const saved = preferences?.[kind];
@@ -218,14 +218,15 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
 
   return <div className={`directory-page directory-${kind}`}>
     <section className="directory-hero" aria-labelledby="directory-title">
-      {kind !== 'medicine' && <HeroArtwork className="directory-hero-image" image={heroImages[kind]} immediate={kind === "ambulance"}/>}
+      {kind !== 'medicine' && <HeroArtwork className="directory-hero-image" image={heroImages[kind]} standalone={kind === 'ambulance'}/>}
       <div className="directory-hero-inner">
-        <m.div className="directory-hero-copy" variants={medicineMotion ? medicineHeroSequence : undefined}
-          initial={medicineMotion ? 'hidden' : false} animate={medicineMotion ? 'visible' : undefined}>
-          <m.p className="eyebrow" variants={medicineMotion ? medicineHeroItem : undefined}>{content.label}<span/></m.p>
-          <HeroHeading id="directory-title" immediate={kind === "ambulance"} variants={medicineMotion ? medicineHeroItem : undefined}>{content.heading}</HeroHeading>
-          <m.p className="directory-description" variants={medicineMotion ? medicineHeroItem : undefined}>{content.description(city)}</m.p>
-          <HeroSearch immediate={kind === "ambulance"} className="directory-search search-form" role="search" onSubmit={event => {
+        <m.div className="directory-hero-copy" variants={directoryMotion ? directoryHeroSequence : undefined}
+          initial={directoryMotion ? 'hidden' : false} animate={directoryMotion ? 'visible' : undefined}>
+          <m.p className="eyebrow" variants={directoryMotion ? directoryHeroItem : undefined}>{content.label}<span/></m.p>
+          <HeroHeading id="directory-title" immediate={kind === "ambulance"} variants={directoryMotion ? directoryHeroItem : undefined}>{content.heading}</HeroHeading>
+          <m.p className="directory-description" variants={directoryMotion ? directoryHeroItem : undefined}>{content.description(city)}</m.p>
+          <HeroSearch immediate={kind === "ambulance"} className="directory-search search-form" role="search"
+            variants={kind === 'pharmacy' && directoryMotion ? directorySearchReveal : undefined} onSubmit={event => {
             event.preventDefault();
             const term = draft.trim();
             if (onSearch) onSearch(term);
@@ -239,11 +240,15 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
               value={draft} onValueChange={setDraft} maxLength={100}/> :
               <input id="directory-search" type="search" placeholder={content.placeholder}
                 value={draft} onChange={event => setDraft(event.target.value)} maxLength={100}/>}
-            <m.button type="submit" className="button primary" whileTap={medicineMotion ? { scale: .97 } : undefined}>{kind === 'ambulance' ? 'Find Ambulance' : 'Search'}</m.button>
+            <m.button type="submit" className="button primary" whileTap={directoryMotion ? buttonPress : undefined}>{kind === 'ambulance' ? 'Find Ambulance' : 'Search'}</m.button>
           </HeroSearch>
           {kind === 'ambulance' && <ul className="ambulance-benefits">
-            {ambulanceBenefits.map(benefit => <li key={benefit.title}>
-              <Icon name={benefit.icon} size={22}/><span><strong>{benefit.title}</strong><small>{benefit.text}</small></span>
+            {ambulanceBenefits.map((benefit, index) => <li key={benefit.title}>
+              <m.span className="directory-accent-icon" {...(!reduced ? accentEntrance : {})}
+                transition={{ ...tween('standard'), delay: index * listingStagger }}>
+                <Icon name={benefit.icon} size={22}/>
+              </m.span>
+              <span><strong>{benefit.title}</strong><small>{benefit.text}</small></span>
             </li>)}
           </ul>}
         </m.div>
@@ -263,10 +268,20 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
       <div className="directory-content">
         <div className="directory-stats">
           {statsFor(kind, filtered, city).map((stat, index) => <m.div className="directory-stat" key={stat.icon}
-            initial={medicineMotion ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }}
-            transition={{ ...tween('standard'), delay: medicineMotion ? index * .04 : 0 }}>
-            <Icon name={stat.icon} size={30}/><div><strong>{stat.count !== undefined && <><AnimatedStatNumber value={stat.count} reduced={reduced}/> </>}{stat.title}</strong>
-              <div className="stat-detail">{stat.price !== undefined ? <b><AnimatedStatNumber value={stat.price} reduced={reduced} currency/></b> : stat.value && <b>{stat.value}</b>}{stat.text && <span>{stat.text}</span>}</div>
+            initial={directoryMotion ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }}
+            transition={{ ...tween('standard'), delay: directoryMotion ? index * .04 : 0 }}>
+            {kind === 'ambulance' ? <m.span className="directory-accent-icon" {...(!reduced ? accentEntrance : {})}
+              transition={{ ...tween('standard'), delay: index * listingStagger }}><Icon name={stat.icon} size={30}/></m.span> :
+              <Icon name={stat.icon} size={30}/>}
+            <div>
+              <strong>{stat.count !== undefined && <><AnimatedStatNumber value={stat.count} reduced={reduced}/> </>}{stat.title}</strong>
+              <div className="stat-detail">
+                {stat.price !== undefined ? <b><AnimatedStatNumber value={stat.price} reduced={reduced} currency/></b> : stat.value && <b>{stat.value}</b>}
+                {stat.text && <span>
+                  {stat.detailCount !== undefined && <>Available at <AnimatedStatNumber value={stat.detailCount} reduced={reduced}/> </>}
+                  {stat.text}
+                </span>}
+              </div>
             </div>
           </m.div>)}
         </div>

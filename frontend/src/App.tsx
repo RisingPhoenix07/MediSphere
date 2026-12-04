@@ -16,9 +16,12 @@ const RouteMessage = lazy(() => import('./router/RouteMessage'));
 function RouteScreen({ page, children, ref }: { page: string; children: ReactNode; ref?: Ref<HTMLDivElement> }) {
   const present = useIsPresent();
   const { reduced } = useContext(MotionSettings);
-  const animated = !reduced && (page === 'home' || page === 'medicines');
+  const pharmacyEntrance = !reduced && page === 'pharmacies';
+  const animated = pharmacyEntrance || (!reduced && (page === 'home' || page === 'medicines'));
   return <m.div ref={ref} className="route-screen" inert={!present}
-    initial={false} animate={{ opacity: 1 }}
+    initial={pharmacyEntrance ? { opacity: .85, y: 6 } : false}
+    animate={pharmacyEntrance ? { opacity: 1, y: 0 } : { opacity: 1 }}
+    transition={pharmacyEntrance ? tween('standard') : undefined}
     exit={animated ? { opacity: 0, transition: tween('micro') } : undefined}>
     {children}
   </m.div>;
@@ -51,7 +54,7 @@ function Outlet({ city }: { city: City }) {
   }
 
   return <Suspense fallback={<p className="container route-loading" role="status">Loading page…</p>}>
-    <AnimatePresence mode="popLayout" initial={false}>
+    <AnimatePresence mode="popLayout" initial={route.page === 'pharmacies' || route.page === 'ambulance'}>
       <RouteScreen key={route.page} page={route.page}>{content}</RouteScreen>
     </AnimatePresence>
     <CommitNavigation snapshot={snapshot}/>

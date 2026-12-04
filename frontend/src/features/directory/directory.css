@@ -27,7 +27,7 @@
 .directory-search { min-height: 42px; padding: 3px 4px 3px 13px; gap: 11px; border-radius: 9px; }
 .directory-search input { padding-block: 5px; font-size: 13px; }
 .directory-search .button { padding: 7px 24px; border-radius: 7px; font-size: 12px; }
-.directory-medicine .directory-search { transition: border-color var(--motion-standard), box-shadow var(--motion-standard); }
+.directory-search { transition: border-color var(--motion-standard), box-shadow var(--motion-standard); }
 .directory-medicine .directory-search:focus-within { border-color: #6fa9df; box-shadow: 0 0 0 3px #0862c626; }
 .directory-medicine .directory-search .button:hover, .directory-medicine .listing-buttons .button:hover:not(:disabled) { filter: brightness(1.04); }
 .ambulance-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 14px 0 0; list-style: none; }
@@ -89,7 +89,8 @@
 .directory-stat { display: flex; align-items: center; gap: 17px; min-height: 58px; padding: 7px 16px; background: linear-gradient(110deg, #edf5fd, #e5f1fc); border: 1px solid #e2edf8; border-radius: 9px; }
 .directory-stat:nth-child(2) { background: linear-gradient(110deg, #edf6fd, #e6f4fa); }
 .directory-stat:nth-child(3) { background: linear-gradient(110deg, #eaf7fa, #e1f3f9); }
-.directory-stat > svg { color: var(--primary); }
+.directory-stat > svg, .directory-accent-icon { color: var(--primary); }
+.directory-accent-icon { display: block; }
 .directory-stat strong { display: block; font-size: 14px; line-height: 1.25; letter-spacing: -.015em; }
 .stat-detail { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #314256; line-height: 1.28; margin-top: 3px; }
 .stat-detail b { color: #087126; font-size: 16px; line-height: 1; white-space: nowrap; }
@@ -124,9 +125,16 @@
 .listing-info p + p { margin-top: 1px; }
 .listing-image { display: block; align-self: center; width: 100%; aspect-ratio: 144 / 104; overflow: hidden; border-radius: 5px; }
 .listing-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.medicine-card .listing-image img { transition: transform var(--motion-standard); }
-.medicine-card:hover .listing-image img { transform: scale(1.035); }
-.medicine-card:hover { box-shadow: 0 5px 18px #183d641c; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.medicine-card, .pharmacy-card, .ambulance-card):hover { box-shadow: 0 5px 18px #183d641c; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.medicine-card, .pharmacy-card):hover { translate: 0 -3px; }
+  .listing-card .listing-image img { transition: transform var(--motion-standard); }
+  .listing-card:hover .listing-image img { transform: scale(1.035); }
+  .directory-ambulance .directory-search .button:active,
+  .ambulance-card .listing-buttons .button:active { transform: scale(.97); }
+}
 .pharmacy-card .listing-image { aspect-ratio: 1; }
 .ambulance-card .listing-image { aspect-ratio: 1.84; }
 .image-placeholder { display: grid; place-items: center; aspect-ratio: 1.36; color: var(--primary); background: #eaf3fb; }
@@ -205,7 +213,7 @@
   .results-layout.with-map, .directory-ambulance .results-layout.with-map { grid-template-columns: minmax(0, 1fr) minmax(170px, 26%); gap: 12px; }
   .directory-hero-inner { width: calc(100% - 64px); }
   .directory-stat { padding-inline: 10px; gap: 9px; }
-  .directory-stat > svg { width: 24px; }
+  .directory-stat > svg, .directory-stat > .directory-accent-icon > svg { width: 24px; }
   .listing-card { gap: 4px 7px; padding-inline: 7px; }
   .listing-info h3 { font-size: 12px; }
   .pharmacy-card .listing-buttons .button { font-size: 10px; }
@@ -227,7 +235,7 @@
   .mobile-filter-toggle { display: inline-flex; margin-left: auto; }
   .clear-filters { margin-left: 6px; }
   .directory-stat { align-items: start; gap: 7px; }
-  .directory-stat > svg { width: 20px; height: 20px; }
+  .directory-stat > svg, .directory-stat > .directory-accent-icon > svg { width: 20px; height: 20px; }
   .directory-stat strong { font-size: 12px; }
   .stat-detail { font-size: 10px; }
 }
@@ -260,15 +268,11 @@
 .listing-grid { position: relative; }
 .listing-card {
   background: linear-gradient(transparent, #f9fbfd) #fff;
-  transition: background-color var(--motion-micro), border-color var(--motion-micro);
+  transition: background-color var(--motion-micro), border-color var(--motion-micro), box-shadow var(--motion-micro), translate var(--motion-micro);
 }
 .listing-card.is-selected { background-color: #eef7ff; border-color: #397ec3; }
 .listing-card[inert] { pointer-events: none; }
-.medicine-card { transition: background-color var(--motion-micro), border-color var(--motion-micro), box-shadow var(--motion-micro); }
 
-@media (prefers-reduced-motion: reduce) {
-  .medicine-card:hover .listing-image img { transform: none; }
-}
 
 @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
   .filter-group::details-content {
