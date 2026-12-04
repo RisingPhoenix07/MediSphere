@@ -3,7 +3,7 @@ import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
 import pharmacyMap from '../../assets/directory/pharmacy-map.webp';
 import ambulanceMap from '../../assets/directory/ambulance-map.webp';
-import type { Pharmacy } from './directory.data';
+import type { Ambulance, Pharmacy } from './directory.data';
 
 const pharmacyMarkers: Record<string, [number, number]> = {
   'pharmacy-0': [13, 43],
@@ -14,12 +14,24 @@ const pharmacyMarkers: Record<string, [number, number]> = {
   'pharmacy-5': [92, 73],
 };
 
-export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'ambulance'; selected: Pharmacy | null }) {
+const ambulanceMarkers: Record<string, [number, number]> = {
+  'ambulance-0': [66, 74],
+  'ambulance-1': [88, 22],
+  'ambulance-2': [28, 51],
+  'ambulance-3': [65, 13],
+  'ambulance-4': [85, 35],
+  'ambulance-5': [78, 17],
+  'ambulance-6': [58, 90],
+  'ambulance-7': [93, 16],
+};
+
+export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'ambulance'; selected: Pharmacy | Ambulance | null }) {
   const [zoom, setZoom] = useState(1);
   const [expanded, setExpanded] = useState(false);
   const pharmacy = kind === 'pharmacy';
   const title = pharmacy ? 'Pharmacy Locations' : 'Nearby Ambulances';
-  const marker = selected && pharmacyMarkers[selected.id];
+  // These positions are illustrative anchors on the existing map images.
+  const marker = selected && (pharmacy ? pharmacyMarkers[selected.id] : ambulanceMarkers[selected.id]);
 
   function map() {
     return <div className="map-canvas">
@@ -28,7 +40,7 @@ export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'a
         transformOrigin: marker ? `${marker[0]}% ${marker[1]}%` : 'center',
       }}>
         <img src={pharmacy ? pharmacyMap : ambulanceMap} alt={pharmacy ? 'Illustrative map of pharmacy locations in Dhaka' : 'Illustrative map of ambulance locations in Dhaka'}/>
-        {marker && <span className="map-marker" style={{ left: `${marker[0]}%`, top: `${marker[1]}%` }}><Icon name="store" size={17}/></span>}
+        {marker && <span key={selected?.id} className="map-marker" style={{ left: `${marker[0]}%`, top: `${marker[1]}%` }}><span className="map-marker-icon"><Icon name={pharmacy ? "store" : "ambulance"} size={17}/></span></span>}
       </div>
       <div className="map-zoom">
         <button aria-label="Zoom in" type="button" disabled={zoom >= 2} onClick={() => setZoom(Math.min(zoom + .25, 2))}><Icon name="plus" size={16}/></button>
@@ -37,13 +49,20 @@ export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'a
     </div>;
   }
 
+  function caption(inline = false) {
+    return selected ? <div className="map-caption" role={inline ? "status" : undefined}><div key={selected.id} className="map-selection">
+      <strong>{selected.name}</strong><span>{selected.kind === 'pharmacy' ? selected.address : selected.area}</span>
+      <span>{pharmacy ? 'Sample location · route preview unavailable' : 'Sample provider · marker is illustrative'}</span>
+    </div></div> :
+      <div className="map-caption"><span className="map-key"/> Sample locations in Dhaka</div>;
+  }
+
   return <section className={`directory-map ${kind}-map`} id="directory-map" aria-labelledby="directory-map-title" tabIndex={-1}>
     <div className="map-header"><Icon name="pin" size={17}/><h3 id="directory-map-title">{title}</h3>
       <button type="button" className="icon-button" aria-label="Expand map" onClick={() => setExpanded(true)}><Icon name="expand" size={15}/></button>
     </div>
     {map()}
-    {selected ? <div className="map-caption" role="status"><strong>{selected.name}</strong><span>{selected.address}</span><span>Sample location · route preview unavailable</span></div> :
-      <div className="map-caption"><span className="map-key"/> Sample locations in Dhaka</div>}
-    {expanded && <Modal title={title} onClose={() => setExpanded(false)}>{map()}<div className="map-caption">Dhaka · Sample locations</div></Modal>}
+    {caption(true)}
+    {expanded && <Modal immediate={!pharmacy} title={title} onClose={() => setExpanded(false)}>{map()}{caption()}</Modal>}
   </section>;
 }

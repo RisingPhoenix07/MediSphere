@@ -1,3 +1,9 @@
+import { useContext, useRef } from 'react';
+import type { Ref } from 'react';
+import { useInView, useIsPresent } from 'motion/react';
+import * as m from 'motion/react-m';
+import { MotionSettings } from '../../motion/MotionProvider';
+import { tween } from '../../motion/tokens';
 import Icon from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
 import { formatNumber, taka } from './directory.data';
@@ -48,16 +54,28 @@ function AmbulanceSummary({ item }: { item: Ambulance }) {
   </div>;
 }
 
-export default function ListingCard({ item, onDetails, onPrimary, inCart }: {
-  item: Listing; onDetails: () => void; onPrimary: () => void; inCart: boolean;
+export default function ListingCard({ item, onDetails, onPrimary, inCart, selected, ref }: {
+  item: Listing; onDetails: () => void; onPrimary: () => void; inCart: boolean; selected: boolean; ref?: Ref<HTMLElement>;
 }) {
+  const { reduced } = useContext(MotionSettings);
+  const article = useRef<HTMLElement>(null);
+  const animated = !reduced && item.kind !== 'ambulance';
+  const visible = useInView(article);
+  const present = useIsPresent();
   const action = {
     medicine: { label: inCart ? 'In Cart' : 'Add to Cart', icon: 'cart' },
     pharmacy: { label: 'Get Directions', icon: 'navigate' },
     ambulance: { label: item.kind === 'ambulance' && !item.available ? 'View Booking' : 'Request Now' },
   } as const;
   const primary = action[item.kind];
-  return <article className={`listing-card ${item.kind}-card`}>
+  return <m.article ref={node => {
+    article.current = animated ? node : null;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  }} inert={!present} className={`listing-card ${item.kind}-card${selected ? ' is-selected' : ''}`}
+    layout={animated && visible ? 'position' : false} transition={{ layout: tween('layout'), opacity: tween('micro') }}
+    initial={animated ? { opacity: .85 } : false} animate={{ opacity: 1 }}
+    exit={animated && visible ? { opacity: 0 } : undefined}>
     {item.image ? <img className="listing-image" src={item.image} alt="" width={144} height={104}/> :
       <div className="listing-image image-placeholder"><Icon name={listingIcons[item.kind]} size={30}/></div>}
     {item.kind === 'medicine' ? <MedicineSummary item={item}/> :
@@ -74,11 +92,12 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart }: {
     </div>}
     <div className="listing-buttons">
       <button className="button secondary" type="button" onClick={onDetails}>View Details<span className="sr-only"> for {item.name}</span></button>
-      <button className={`button ${item.kind === 'ambulance' ? 'danger' : 'primary'}`} type="button" onClick={onPrimary}
+      <button data-in-cart={item.kind === "medicine" && inCart || undefined} aria-pressed={item.kind === "pharmacy" ? selected : undefined}
+        className={`button ${item.kind === 'ambulance' ? 'danger' : 'primary'}`} type="button" onClick={onPrimary}
         disabled={item.kind === 'medicine' && item.stock === 'Out of Stock'}>
         {'icon' in primary && <Icon name={primary.icon} size={13}/>}
         {item.kind === 'medicine' && item.stock === 'Out of Stock' ? 'Unavailable' : primary.label}<span className="sr-only"> for {item.name}</span>
       </button>
     </div>
-  </article>;
+  </m.article>;
 }

@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import * as m from 'motion/react-m';
+import { useContext, useState } from 'react';
+import { MotionSettings } from '../motion/MotionProvider';
+import { tween } from '../motion/tokens';
+import { useCurrentPage } from '../router/RouterProvider';
 import Icon from './Icon';
 import Link from '../router/Link';
 import { cities } from '../features/directory/public-locations';
@@ -14,6 +18,8 @@ const links: { to: NavigationTarget; label: string }[] = [
 ];
 
 export default function Header({ city, onCityChange }: { city: City; onCityChange: (city: City) => void }) {
+  const page = useCurrentPage();
+  const { reduced } = useContext(MotionSettings);
   const [open, setOpen] = useState(false);
   const closeMenu = () => setOpen(false);
 
@@ -25,7 +31,10 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
       </Link>
       <button className="icon-button menu-toggle" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'}/></button>
       <nav id="main-nav" className={open ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-        {links.map(link => <Link key={link.to.page} className="nav-link" activeClassName="active" to={link.to} onNavigate={closeMenu}>{link.label}</Link>)}
+        {links.map(link => <Link key={link.to.page} className="nav-link" activeClassName="active" to={link.to} onNavigate={closeMenu}>{link.label}
+          {page === link.to.page && <m.span aria-hidden="true" className="nav-indicator"
+            layoutId={reduced ? undefined : 'primary-navigation'} transition={tween('layout')}/>}
+        </Link>)}
       </nav>
       <div className="header-actions">
         <label className="location">

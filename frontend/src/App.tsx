@@ -1,12 +1,13 @@
 import { lazy, Suspense, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import DirectoryPreferencesProvider from './features/directory/DirectoryPreferences';
+import DirectoryRoute from './features/directory/DirectoryRoute';
+import MotionProvider from './motion/MotionProvider';
 import HomePage from './features/home/HomePage';
 import type { City } from './features/directory/public-locations';
 import MainLayout from './layouts/MainLayout';
 import { RouterProvider, useRouterStore } from './router/RouterProvider';
 import type { RouterStore } from './router/history';
-import RouteMessage from './router/RouteMessage';
-
-const DirectoryRoute = lazy(() => import('./features/directory/DirectoryRoute'));
+const RouteMessage = lazy(() => import('./router/RouteMessage'));
 
 function CommitNavigation({ snapshot }: { snapshot: ReturnType<RouterStore['getSnapshot']> }) {
   useLayoutEffect(() => {
@@ -42,6 +43,8 @@ function Outlet({ city }: { city: City }) {
 
 export default function App({ router }: { router: RouterStore }) {
   return <RouterProvider router={router}>
-    <MainLayout>{city => <Outlet city={city}/>}</MainLayout>
+    <MotionProvider>
+      <DirectoryPreferencesProvider><MainLayout>{city => <Outlet city={city}/>}</MainLayout></DirectoryPreferencesProvider>
+    </MotionProvider>
   </RouterProvider>;
 }

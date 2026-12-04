@@ -1,21 +1,24 @@
-import { useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { HeroArtwork, HeroHeading, HeroSearch } from '../../motion/HeroMotion';
+import { useContext, useLayoutEffect, useState } from 'react';
 import Icon from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
 import Modal from '../../components/Modal';
+import MedicineSearchInput from './MedicineSearchInput';
+import { DirectoryPreferences } from './DirectoryPreferences';
 import DirectoryFilters, { SortSelect } from './DirectoryFilters';
 import DirectoryMap from './DirectoryMap';
 import ListingCard from './ListingCard';
 import { formatNumber, listings, taka } from './directory.data';
-import type { Listing, Pharmacy } from './directory.data';
+import type { Listing, Pharmacy, Ambulance } from './directory.data';
 import { filters, priceLimits, sorts } from './directory.filters';
 import type { SelectedFilters } from './directory.filters';
 import type { DirectoryKind } from './directory.types';
 import { normalizeMedicineText } from './public-medicines';
-import medicineHero from '../../assets/directory/medicine-hero.webp';
 import pharmacyHero from '../../assets/directory/pharmacy-hero.webp';
 import ambulanceHero from '../../assets/directory/ambulance-hero.webp';
 
-const heroImages = { medicine: medicineHero, pharmacy: pharmacyHero, ambulance: ambulanceHero };
+const heroImages = { pharmacy: pharmacyHero, ambulance: ambulanceHero };
 
 const pageContent = {
   medicine: {
@@ -83,7 +86,7 @@ function statsFor(kind: DirectoryKind, items: Listing[], city: string): Stat[] {
 }
 
 function ListingDetails({ item, request, onClose }: { item: Listing; request: boolean; onClose: () => void }) {
-  return <Modal title={item.name} onClose={onClose}>
+  return <Modal immediate={item.kind === "ambulance"} title={item.name} onClose={onClose}>
     <p className="demo-note">{request ? 'This is a sample listing. Ambulance booking and dispatch are unavailable here.' : 'Sample listing for the MediSphere prototype.'}</p>
     {item.kind === 'medicine' && <>
       <p>{item.generic} · {item.strength} · {item.category}</p>
@@ -113,29 +116,39 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
 }) {
   const content = pageContent[kind];
   const defaultPrice = kind === 'pharmacy' ? [0, 0] as const : priceLimits[kind];
-  const form = useRef<HTMLFormElement>(null);
-  const [localSearch, setLocalSearch] = useState('');
+  const preferences = useContext(DirectoryPreferences);
+  const saved = preferences?.[kind];
+  const [localSearch, setLocalSearch] = useState(kind === 'pharmacy' ? saved?.localSearch ?? '' : '');
   const query = routeQuery ?? localSearch;
-  const [localFilters, setLocalFilters] = useState<SelectedFilters>({});
+  const [draft, setDraft] = useState(query);
+  const [previousQuery, setPreviousQuery] = useState(query);
+  if (previousQuery !== query) {
+    setPreviousQuery(query);
+    setDraft(query);
+  }
+  const [localFilters, setLocalFilters] = useState<SelectedFilters>(saved?.filters ?? {});
   const selected: SelectedFilters = {
     ...localFilters,
     Availability: [...(localFilters.Availability ?? []), ...(availability ? [availability] : [])],
     Distance: distance ? [distance] : [],
   };
-  const [price, setPrice] = useState<readonly [number, number]>(defaultPrice);
-  const [sort, setSort] = useState('');
+  const [price, setPrice] = useState<readonly [number, number]>(saved?.price ?? defaultPrice);
+  const [sort, setSort] = useState(saved?.sort ?? '');
   const [page, setPage] = useState(1);
-  const [listView, setListView] = useState(false);
+  const [listView, setListView] = useState(saved?.listView ?? false);
+  useLayoutEffect(() => {
+    if (preferences) preferences[kind] = { localSearch: kind === 'pharmacy' ? localSearch : '', filters: localFilters, price, sort, listView };
+  }, [preferences, kind, localSearch, localFilters, price, sort, listView]);
   const [detail, setDetail] = useState<{ item: Listing; request: boolean } | null>(null);
   const [cart, setCart] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [mappedPharmacy, setMappedPharmacy] = useState<Pharmacy | null>(null);
+  const [mappedListing, setMappedListing] = useState<Pharmacy | Ambulance | null>(null);
   const searchScope = JSON.stringify([city, area, query, availability, distance]);
   const [previousScope, setPreviousScope] = useState(searchScope);
   if (previousScope !== searchScope) {
     setPreviousScope(searchScope);
     setPage(1);
-    setMappedPharmacy(null);
+    setMappedListing(null);
     setDetail(null);
   }
   const items = city === 'Dhaka' ? listings[kind].filter(item => {
@@ -156,9 +169,18 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
   const start = (activePage - 1) * content.pageSize;
   const currentResults = filtered.slice(start, start + content.pageSize);
 
+  const selectedListing = currentResults.some(item => item.id === mappedListing?.id) ? mappedListing : null;
+
+  const cards = currentResults.map(item => <ListingCard key={item.id} item={item} inCart={cart.includes(item.id)}
+    selected={selectedListing?.id === item.id}
+    onDetails={() => {
+      if (item.kind !== 'medicine') setMappedListing(item);
+      setDetail({ item, request: false });
+    }} onPrimary={() => primaryAction(item)}/>);
+
   function clearFilters(resetSearch = false) {
     if (resetSearch) {
-      form.current?.reset();
+      setDraft('');
       setLocalSearch('');
     }
     onClearRouteFilters(resetSearch);
@@ -176,38 +198,42 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
   function primaryAction(item: Listing) {
     if (item.kind === 'medicine') {
       if (cart.includes(item.id)) setCartOpen(true);
-      else setCart(previous => [...previous, item.id]);
+      else setCart(previous => previous.includes(item.id) ? previous : [...previous, item.id]);
     } else if (item.kind === 'pharmacy') {
-      setMappedPharmacy(item);
+      setMappedListing(item);
       const map = document.getElementById('directory-map');
       map?.focus({ preventScroll: true });
       map?.scrollIntoView({ block: 'nearest' });
     } else {
+      setMappedListing(item);
       setDetail({ item, request: true });
     }
   }
 
   return <div className={`directory-page directory-${kind}`}>
     <section className="directory-hero" aria-labelledby="directory-title">
-      <div className="directory-hero-image" aria-hidden="true" style={{ backgroundImage: `url("${heroImages[kind]}")` }}/>
+      {kind !== 'medicine' && <HeroArtwork className="directory-hero-image" image={heroImages[kind]} immediate={kind === "ambulance"}/>}
       <div className="directory-hero-inner">
         <div className="directory-hero-copy">
           <p className="eyebrow">{content.label}<span/></p>
-          <h1 id="directory-title">{content.heading}</h1>
+          <HeroHeading id="directory-title" immediate={kind === "ambulance"}>{content.heading}</HeroHeading>
           <p className="directory-description">{content.description(city)}</p>
-          <form ref={form} className="directory-search search-form" role="search" onSubmit={event => {
+          <HeroSearch immediate={kind === "ambulance"} className="directory-search search-form" role="search" onSubmit={event => {
             event.preventDefault();
-            const term = String(new FormData(event.currentTarget).get('query') ?? '').trim();
+            const term = draft.trim();
             if (onSearch) onSearch(term);
             else setLocalSearch(term);
             setPage(1);
-            setMappedPharmacy(null);
+            setMappedListing(null);
           }}>
             <Icon name="search" size={22}/>
             <label className="sr-only" htmlFor="directory-search">Search {content.noun}</label>
-            <input key={routeQuery} id="directory-search" name="query" type="search" placeholder={content.placeholder} defaultValue={routeQuery} maxLength={100}/>
+            {kind === 'medicine' ? <MedicineSearchInput id="directory-search" placeholder={content.placeholder}
+              value={draft} onValueChange={setDraft} maxLength={100}/> :
+              <input id="directory-search" type="search" placeholder={content.placeholder}
+                value={draft} onChange={event => setDraft(event.target.value)} maxLength={100}/>}
             <button type="submit" className="button primary">{kind === 'ambulance' ? 'Find Ambulance' : 'Search'}</button>
-          </form>
+          </HeroSearch>
           {kind === 'ambulance' && <ul className="ambulance-benefits">
             {ambulanceBenefits.map(benefit => <li key={benefit.title}>
               <Icon name={benefit.icon} size={22}/><span><strong>{benefit.title}</strong><small>{benefit.text}</small></span>
@@ -243,6 +269,7 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
                 <p aria-live="polite">{filtered.length > 0 ? `Showing ${start + 1}–${start + currentResults.length} of ${filtered.length} sample ${content.noun}` : `0 sample ${content.noun}`}</p>
               </div>
               <div className="results-tools">
+                {kind === 'medicine' && <span className="sr-only" role="status">{cart.length} items in demo cart</span>}
                 <SortSelect kind={kind} value={sort} onChange={sortResults} showLabel/>
                 {kind === 'medicine' && <div className="view-switch" role="group" aria-label="Results view">
                   <button type="button" aria-pressed={!listView} aria-label="Grid view" onClick={() => setListView(false)}><Icon name="grid" size={15}/></button>
@@ -251,17 +278,17 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
                 {cart.length > 0 && <button type="button" className="button secondary cart-button" aria-label={`View demo cart with ${cart.length} items`} onClick={() => setCartOpen(true)}><Icon name="cart" size={15}/>{cart.length}</button>}
               </div>
             </div>
-            {currentResults.length > 0 ? <div className={`listing-grid${listView ? ' list-view' : ''}`}>
-              {currentResults.map(item => <ListingCard key={item.id} item={item} inCart={cart.includes(item.id)}
-                onDetails={() => setDetail({ item, request: false })} onPrimary={() => primaryAction(item)}/>)}
-            </div> : <div className="directory-empty">
+            <div className={`listing-grid${listView ? ' list-view' : ''}`} aria-hidden={currentResults.length === 0 || undefined}>
+              {kind === 'ambulance' ? cards : <AnimatePresence initial={false} mode="popLayout">{cards}</AnimatePresence>}
+            </div>
+            {currentResults.length === 0 && <div className="directory-empty">
               <Icon name="search" size={28}/>
               <h3>{city !== 'Dhaka' ? `Sample listings are unavailable in ${city}` : 'No matching results'}</h3>
               <p>{city !== 'Dhaka' ? 'Select Dhaka to explore the sample directory.' : 'Try a different search or clear your filters.'}</p>
               {city === 'Dhaka' && <button type="button" className="button secondary" onClick={() => clearFilters(true)}>Reset search</button>}
             </div>}
           </section>
-          {kind !== 'medicine' && city === 'Dhaka' && <DirectoryMap kind={kind} selected={mappedPharmacy}/>}
+          {kind !== 'medicine' && city === 'Dhaka' && <DirectoryMap kind={kind} selected={selectedListing}/>}
         </div>
         {pageCount > 1 && <nav className="directory-pagination" aria-label="Result pages">
           <button type="button" aria-label="Previous page" disabled={activePage === 1} onClick={() => setPage(activePage - 1)}><Icon name="chevron" size={15}/></button>

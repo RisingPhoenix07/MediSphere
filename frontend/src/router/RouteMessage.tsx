@@ -1,3 +1,4 @@
+import { HeroHeading } from '../motion/HeroMotion';
 import Link from './Link';
 
 const messages = {
@@ -9,7 +10,7 @@ const messages = {
 export default function RouteMessage({ page }: { page: keyof typeof messages }) {
   const { title, message } = messages[page];
   return <section className="container route-message" aria-labelledby="route-message-title">
-    <h1 id="route-message-title">{title}</h1>
+    <HeroHeading id="route-message-title" immediate={page !== "blog"}>{title}</HeroHeading>
     <p>{message}</p>
     <Link className="button primary" to={{ page: 'home' }}>Back to Home</Link>
   </section>;
