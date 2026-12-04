@@ -3,8 +3,9 @@ import { useRouterStore } from '../../router/RouterProvider';
 import type { NavigationTarget } from '../../router/router.types';
 import type { City } from '../directory/public-locations';
 import ActionDialog from './ActionDialog';
+import BenefitStrip from './BenefitStrip';
 import Hero from './Hero';
-import ServiceCards, { BenefitStrip } from './ServiceCards';
+import FeatureShowcase from './showcase/FeatureShowcase';
 
 export function medicineSearchTarget(query: string, city: City): NavigationTarget {
   return { page: 'medicines', payload: { query, location: city } };
@@ -21,7 +22,7 @@ export default function HomePage({ city, query, onQueryChange }: {
   return <>
     <Hero query={query} onQueryChange={onQueryChange} onSearch={value => navigate(medicineSearchTarget(value, city))} onPrescription={openPrescription}/>
     <BenefitStrip/>
-    <ServiceCards onPrescription={openPrescription}/>
+    <FeatureShowcase onPrescription={openPrescription}/>
     {prescriptionOpen && <ActionDialog onClose={() => setPrescriptionOpen(false)}/>}
   </>;
 }

@@ -109,6 +109,21 @@
 .listing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .listing-grid.list-view, .directory-ambulance .listing-grid { grid-template-columns: minmax(0, 1fr); }
 .directory-pharmacy .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pharmacy-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+.pharmacy-facts > div { padding: 9px 11px; background: #f3f7fc; border-radius: 7px; }
+.pharmacy-facts dt { font-size: .75rem; font-weight: 650; color: var(--muted); }
+.pharmacy-facts dd { margin: 2px 0 0; font-size: .875rem; }
+.pharmacy-details h3 { margin: 0 0 5px; font-size: 1rem; }
+.pharmacy-medicines { padding: 0; margin: 0; list-style: none; }
+.pharmacy-medicines li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--border); padding-block: 8px; font-size: .875rem; }
+.pharmacy-medicines li > :last-child { text-align: end; flex-shrink: 0; }
+.pharmacy-medicines span { display: block; color: var(--muted); font-size: .75rem; }
+.pharmacy-confirm { margin-top: 12px; }
 .listing-card {
   display: grid;
   grid-template-columns: 35% minmax(0, 1fr);

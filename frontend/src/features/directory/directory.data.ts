@@ -107,5 +107,9 @@ export const listings: Record<DirectoryKind, Listing[]> = {
 };
 
 const numberFormat = new Intl.NumberFormat('en-BD');
+export function medicinesForPharmacy(name: string) {
+  return listings.medicine.filter((item): item is Medicine => item.kind === 'medicine' && item.provider === name);
+}
+
 export const formatNumber = (value: number) => numberFormat.format(value);
 export const taka = (value: number, decimals = 0) => `৳ ${value.toLocaleString('en-BD', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;

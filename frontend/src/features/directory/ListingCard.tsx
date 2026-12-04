@@ -41,7 +41,7 @@ function PharmacySummary({ item }: { item: Pharmacy }) {
     <div className="listing-meta"><Rating rating={item.rating} reviews={item.reviews}/><span><Icon name="pin" size={12}/>{item.distance} km</span></div>
     <p className="with-icon"><Icon name="pin" size={12}/>{item.address}</p>
     <ServiceTags labels={item.services.filter(service => service !== 'Prescription Support')}/>
-    <p className="with-icon"><Icon name="box" size={12}/>{formatNumber(item.inventory)}+ medicines in stock</p>
+    <p className="with-icon"><Icon name="box" size={12}/>{formatNumber(item.inventory)} sample catalog items</p>
   </div>;
 }
 
@@ -65,7 +65,7 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
   const present = useIsPresent();
   const action = {
     medicine: { label: inCart ? 'In Cart' : 'Add to Cart', icon: 'cart' },
-    pharmacy: { label: 'Get Directions', icon: 'navigate' },
+    pharmacy: { label: 'View on Map', icon: 'pin' },
     ambulance: { label: item.kind === 'ambulance' && !item.available ? 'View Booking' : 'Request Now' },
   } as const;
   const primary = action[item.kind];

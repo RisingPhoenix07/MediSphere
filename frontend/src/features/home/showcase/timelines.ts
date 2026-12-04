@@ -1,0 +1,66 @@
+import { appear, draw } from './useShowcaseMotion';
+import type { Timeline } from './useShowcaseMotion';
+
+export const medicine: Timeline = {
+  products: appear(0, .17, 'translateY(6%) scale(.92)'),
+  carton: [.15, .41, { transform: 'translate(24%, 20%) rotate(-12deg) scale(.93)' }, { transform: 'rotate(-8deg)' }],
+  blister: [.16, .43, { transform: 'translate(-47%, -8%) rotate(18deg) scale(.91)' }, { transform: 'rotate(15deg)' }],
+  bottle: [.2, .45, { transform: 'translate(-23%, -49%) rotate(3deg) scale(.9)' }, { transform: 'rotate(9deg)' }],
+  'marker-carton': appear(.41, .46, 'scale(.65)'),
+  'line-carton': draw(.43, .53),
+  'label-carton': appear(.49, .59),
+  'marker-blister': appear(.5, .55, 'scale(.65)'),
+  'line-blister': draw(.52, .62),
+  'label-blister': appear(.58, .68),
+  'marker-bottle': appear(.59, .64, 'scale(.65)'),
+  'line-bottle': draw(.61, .71),
+  'label-bottle': appear(.67, .76),
+  'medicine-search': appear(.73, .84, 'translateY(20px)'),
+  'medicine-tools': appear(.79, .9),
+};
+
+export const pharmacy: Timeline = {
+  storefront: [.035, .29, { clipPath: 'inset(0 100% 0 0 round 18px)', transform: 'translateX(-4%)' }, { clipPath: 'inset(0 0% 0 0 round 18px)', transform: 'none' }],
+  'pharmacy-map': appear(.19, .42, 'translate(6%, 9%) scale(.95)'),
+  'current-location': appear(.33, .43, 'scale(.4)'),
+  'pharmacy-pin-one': appear(.43, .53, 'scale(.55)'),
+  'pharmacy-line-one': draw(.47, .57),
+  'pharmacy-label-one': appear(.52, .61),
+  'pharmacy-pin-two': appear(.55, .65, 'scale(.55)'),
+  'pharmacy-line-two': draw(.58, .68),
+  'pharmacy-label-two': appear(.62, .72),
+  'pharmacy-route': draw(.66, .87),
+  'pharmacy-focus': appear(.78, .92, 'translateX(-14px)'),
+};
+
+export const ambulance: Timeline = {
+  index: appear(0, .08),
+  description: [0, 1, { opacity: 1 }, { opacity: 1 }],
+  vehicle: appear(.06, .46, 'translateX(19%) scale(.88)'),
+  'ambulance-map': appear(.24, .47, 'translateY(-5%) scale(1.04)'),
+  'pickup-pin': appear(.45, .53, 'scale(.55)'),
+  'pickup-line': draw(.48, .58),
+  'pickup-label': appear(.52, .63),
+  'provider-pin': appear(.55, .65, 'scale(.58)'),
+  'provider-line': draw(.59, .7),
+  'provider-label': appear(.64, .75),
+  'ambulance-route': draw(.7, .89),
+  'ambulance-access': appear(.78, .94),
+};
+
+export const prescription: Timeline = {
+  document: [.04, .38, { opacity: 0, transform: 'translate(-10%, 13%) rotate(-16deg)' }, { opacity: 1, transform: 'rotate(-7deg)' }],
+  phone: appear(.19, .41, 'translate(12%, 10%) scale(.9)'),
+  brackets: appear(.3, .43, 'scale(1.13)'),
+  scan: [.4, .7,
+    { opacity: 0, transform: 'translateY(-14%)' },
+    { offset: .15, opacity: 1, transform: 'translateY(1%)' },
+    { offset: .84, opacity: 1, transform: 'translateY(72%)' },
+    { opacity: 0, transform: 'translateY(90%)' },
+  ],
+  'recognition-one': appear(.48, .56, 'scaleX(.88)'),
+  'recognition-two': appear(.56, .65, 'scaleX(.88)'),
+  'recognition-line': draw(.6, .72),
+  'prescription-panel': appear(.65, .83, 'translateX(-14px)'),
+  'prescription-workflow': appear(.76, .92),
+};

@@ -14,11 +14,6 @@ export function tween(time: keyof typeof duration): Transition {
   return { type: 'tween', duration: duration[time], ease };
 }
 
-export const reveal: Variants = {
-  hidden: { opacity: .85, y: 8 },
-  visible: { opacity: 1, y: 0, transition: tween('standard') },
-};
-
 export const directoryHeroItem: Variants = {
   hidden: { opacity: 0, y: 8 },
   visible: { opacity: 1, y: 0, transition: tween('standard') },

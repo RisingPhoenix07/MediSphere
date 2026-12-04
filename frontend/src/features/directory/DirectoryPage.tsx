@@ -13,7 +13,8 @@ import { DirectoryPreferences } from './DirectoryPreferences';
 import DirectoryFilters, { SortSelect } from './DirectoryFilters';
 import DirectoryMap from './DirectoryMap';
 import ListingCard from './ListingCard';
-import { formatNumber, listings, taka } from './directory.data';
+import PharmacyDetails from './PharmacyDetails';
+import { listings, medicinesForPharmacy, taka } from './directory.data';
 import type { Listing, Pharmacy, Ambulance } from './directory.data';
 import { filters, priceLimits, sorts } from './directory.filters';
 import type { SelectedFilters } from './directory.filters';
@@ -32,8 +33,8 @@ const pageContent = {
   },
   pharmacy: {
     label: 'Pharmacies', heading: 'Find Trusted Pharmacies Near You',
-    description: (city: string) => `Locate nearby pharmacies in ${city}, check medicine stock, compare delivery options and visiting hours.`,
-    placeholder: 'Search by pharmacy name, area, or medicine availability', results: 'Nearby Pharmacies', noun: 'pharmacies', pageSize: 6,
+    description: (city: string) => `Explore sample pharmacy listings in ${city} by area, listed services, and medicines in the demo catalog.`,
+    placeholder: 'Search by pharmacy, area, or medicine', results: 'Nearby Pharmacies', noun: 'pharmacies', pageSize: 6,
   },
   ambulance: {
     label: 'Ambulance', heading: 'Request Emergency Ambulance Support',
@@ -52,7 +53,7 @@ function matchesQuery(item: Listing, query: string) {
   let text = item.name;
   if (item.kind === 'medicine') text += ` ${item.generic} ${item.strength} ${item.category} ${item.provider}`;
   if (item.kind === 'pharmacy') {
-    const stock = listings.medicine.flatMap(medicine => medicine.kind === 'medicine' && medicine.provider === item.name && medicine.stock !== 'Out of Stock' ? [medicine.name, medicine.generic] : []);
+    const stock = medicinesForPharmacy(item.name).flatMap(medicine => medicine.stock !== 'Out of Stock' ? [medicine.name, medicine.generic] : []);
     text += ` ${item.address} ${item.services.join(' ')} ${stock.join(' ')}`;
   }
   if (item.kind === 'ambulance') text += ` ${item.provider} ${item.area} Dhaka ${item.services.join(' ')}`;
@@ -97,11 +98,7 @@ function ListingDetails({ item, request, onClose }: { item: Listing; request: bo
       <p>{item.provider} · {item.distance} km</p>
       <p><strong>{taka(item.price, 2)}</strong> · {item.stock} · {item.prescription ? 'Prescription required' : 'No prescription required'}</p>
     </>}
-    {item.kind === 'pharmacy' && <>
-      <p>{item.address} · {item.distance} km</p>
-      <p>{item.open ? 'Open now' : 'Closed'} · {formatNumber(item.inventory)} catalog items</p>
-      <p>{item.services.join(' · ')}</p>
-    </>}
+    {item.kind === 'pharmacy' && <PharmacyDetails item={item}/>}
     {item.kind === 'ambulance' && <>
       <p>{item.provider} · {item.area}, Dhaka</p>
       <p>{item.arrival} min estimated arrival · {taka(item.price)} estimated fare</p>

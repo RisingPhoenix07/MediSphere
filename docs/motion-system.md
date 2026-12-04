@@ -12,6 +12,10 @@ The React timing source is `frontend/src/motion/tokens.ts`. Corresponding CSS ti
 
 Transitions use cubic-bezier(0.22, 1, 0.36, 1). Entrance movement is limited to small offsets and is never a dependency for displaying route content.
 
+Home observes benefits once with Motion's `inView`. CSS uses the standard duration for a fade and 12 px rise with 60 ms stagger intervals.
+
+Each homepage showcase chapter subscribes to Motion's shared scroll scheduler. The hook maps one normalized progress value to paused Web Animations timelines for named beat intervals and skips writes when a beat's time is unchanged. CSS keeps the desktop and tablet stages sticky and uses viewport units to reserve their full scroll ranges. Mobile scrubs the visuals over the unpinned figure and keeps text stable. Reduced motion and missing Web Animations support show the fully composed static scenes. All service CTAs remain available before and during each sequence. The hook cancels animations and listeners when a chapter unmounts or its motion preferences change.
+
 `MotionProvider` subscribes to the system reduced-motion preference and loads the layout features through `LazyMotion`. `Header` renders one shared indicator. `HeroMotion` projects artwork dimensions and eligible search form positions. Each destination displays its own artwork. The destination layout takes effect immediately. Each shared ID links equivalent elements across routes. Ambulance uses a short entrance on its standalone hero artwork and keeps the hero copy and search at rest.
 
 `App.tsx` displays the destination immediately with the shell mounted. `AnimatePresence` briefly retains an invisible, inert Home, Find Medicine, or Pharmacies route so Motion can measure the shared search form. The outgoing layer is clipped to the destination height, and the root reserves scrollbar space when routes have different heights. Home and Find Medicine share a search form position animation. The form uses projection as its only movement while the medicine hero text reveals independently.

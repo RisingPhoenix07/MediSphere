@@ -1,0 +1,353 @@
+.showcase-chapter {
+  --ink: #122b4c;
+  --tint: #edf5fe;
+  --wash: #dcecff;
+  --scene-accent: #1556a3;
+  --scene-rule: #b4cae4;
+  --next: #eef6ef;
+  position: relative;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--tint) 86%, var(--next) 100%);
+}
+.showcase-pharmacies {
+  --ink: #183d33;
+  --tint: #eef6ef;
+  --wash: #dcece0;
+  --scene-accent: #236250;
+  --scene-rule: #b5d0be;
+  --next: #fbf0ee;
+}
+.showcase-ambulance {
+  --ink: #3d262a;
+  --tint: #fbf0ee;
+  --wash: #f2dad7;
+  --scene-accent: #923e48;
+  --scene-rule: #dec0be;
+  --next: #f3f0fb;
+}
+.showcase-prescription {
+  --ink: #2c2b50;
+  --tint: #f3f0fb;
+  --wash: #e7dff8;
+  --scene-accent: #5d4b94;
+  --scene-rule: #cec2e3;
+  --next: #fff;
+}
+.showcase-chapter[data-pinned] { min-height: 228svh; }
+.showcase-chapter[data-pinned] .showcase-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+.showcase-stage {
+  width: min(calc(100% - 96px), 1320px);
+  margin-inline: auto;
+  padding-block: clamp(42px, 6svh, 70px);
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  grid-template-areas: 'copy visual' 'rail rail';
+  column-gap: clamp(22px, 4.4vw, 78px);
+  row-gap: clamp(20px, 4svh, 42px);
+  align-items: center;
+}
+.showcase-pharmacies .showcase-stage, .showcase-prescription .showcase-stage {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+  grid-template-areas: 'visual copy' 'rail rail';
+}
+.showcase-copy { grid-area: copy; }
+.showcase-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  color: var(--scene-accent);
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.showcase-number {
+  padding: 5px 8px;
+  border: 1px solid var(--scene-rule);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .07em;
+}
+.showcase-title {
+  margin-block: 19px 16px;
+  font-size: clamp(2.5rem, 4.5vw, 5.25rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -.07em;
+}
+.showcase-mask, .showcase-mask > span { display: block; }
+.showcase-mask { overflow: clip; padding: 0 .08em .12em 0; margin-bottom: -.12em; }
+.showcase-mask:last-child { color: var(--scene-accent); }
+.showcase-description {
+  max-width: 35ch;
+  margin-block: 22px 25px;
+  font-size: clamp(.94rem, 1.28vw, 1.12rem);
+  line-height: 1.6;
+}
+.showcase-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 5px 7px 5px 16px;
+  color: #fff;
+  background: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: .86rem;
+  font-weight: 700;
+  text-align: start;
+  transition: background var(--motion-standard);
+}
+.showcase-cta:hover { background: var(--scene-accent); }
+.showcase-cta > span { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 4px; background: #ffffff20; }
+.showcase-cta > span svg { rotate: -35deg; }
+.showcase-copy:focus-within [data-beat] { opacity: 1 !important; transform: none !important; }
+.showcase-rail {
+  grid-area: rail;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  width: min(100%, 235px);
+}
+.showcase-rail > span {
+  height: 2px;
+  background: var(--scene-rule);
+}
+.showcase-rail > .showcase-past, .showcase-rail i { background: var(--scene-accent); }
+.showcase-rail i { display: block; height: 2px; transform-origin: left center; }
+
+.showcase-visual { grid-area: visual; margin: 0; min-width: 0; }
+.showcase-art {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 6 / 5;
+  max-height: 70svh;
+  overflow: clip;
+  border: 1px solid var(--scene-rule);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 36% 24%, #fffdfbd9 3%, transparent 62%), var(--wash);
+}
+.showcase-visual figcaption {
+  margin-top: 9px;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: end;
+}
+.scene-diagram {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene-line, .scene-route {
+  fill: none;
+  stroke: var(--scene-accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+}
+.scene-route { stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.scene-dot { transform-box: fill-box; transform-origin: center; }
+.scene-dot circle:first-child { fill: var(--tint); stroke: var(--scene-accent); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.scene-dot circle:last-child { fill: var(--scene-accent); }
+.scene-dot-location circle:first-child { fill: #fff; stroke-width: 2; }
+.scene-dot-location circle:last-child { fill: #2463ab; }
+.scene-dot-pin circle:first-child { fill: var(--scene-accent); }
+.scene-dot-pin circle:last-child { fill: #fff; }
+.scene-panel {
+  position: absolute;
+  padding: clamp(6px, 1vw, 13px);
+  color: var(--ink);
+  background: #fffffff2;
+  border: 1px solid var(--scene-rule);
+  border-radius: 7px;
+  box-shadow: 0 5px 14px #152a4912;
+  font-size: clamp(9px, 1.03vw, 13px);
+  line-height: 1.2;
+}
+.scene-panel small { display: block; margin-top: 3px; color: var(--scene-accent); font-size: .85em; }
+.scene-label { border-inline-start: 2px solid var(--scene-accent); }
+.scene-panel > svg { color: var(--scene-accent); }
+.scene-streets, .scene-avenue { fill: none; stroke: #fff; stroke-width: 5; opacity: .8; }
+.scene-avenue { stroke-width: 9; }
+.scene-blocks { fill: var(--scene-rule); opacity: .48; }
+
+.medicine-orbit {
+  position: absolute;
+  inset: 15% 13% 19%;
+  border: 1px solid #8eadd556;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  box-shadow: 0 0 0 23px #d6e7fa48, inset 0 0 0 20px #e5f0ff65;
+}
+.medicine-products { position: absolute; inset: 0; }
+.medicine-products img {
+  position: absolute;
+  object-fit: contain;
+  height: auto;
+  filter: drop-shadow(3px 15px 12px #2b4c7332);
+}
+.medicine-carton { width: 46%; top: 22%; left: 10%; transform: rotate(-8deg); }
+.medicine-blister { width: 39%; top: 16%; left: 47%; transform: rotate(15deg); }
+.medicine-bottle { width: 27%; top: 43%; left: 45%; transform: rotate(9deg); }
+.medicine-label-carton { top: 19%; left: 5%; }
+.medicine-label-blister { top: 23%; right: 3%; }
+.medicine-label-bottle { top: 68%; right: 3%; }
+.medicine-search-preview {
+  inset: auto 5% 4.5%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.medicine-search-preview span { margin-inline-start: auto; color: var(--scene-accent); white-space: nowrap; }
+.medicine-search-preview b { padding-inline: 2px; }
+
+.pharmacy-photo {
+  position: absolute;
+  inset: 6% 22% 34% 5%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #afc4b8;
+}
+.pharmacy-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.showcase-pharmacy-map {
+  position: absolute;
+  inset: 31% 4% 8% 33%;
+  overflow: hidden;
+  border: 1px solid #9dbdac;
+  border-radius: 12px;
+  background: #e5f1e7;
+  box-shadow: 0 10px 30px #143b2528;
+}
+.pharmacy-label-one { top: 27%; right: 4%; }
+.pharmacy-label-two { top: 44%; left: 30%; }
+.pharmacy-selected, .ambulance-access {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pharmacy-selected { bottom: 7%; right: 6%; }
+
+.showcase-ambulance-map {
+  position: absolute;
+  inset: 21% -1px 0;
+  transform-origin: top center;
+  mask-image: linear-gradient(transparent, #000 22%);
+  opacity: .85;
+}
+.ambulance-vehicle {
+  position: absolute;
+  inset: 6% 5% auto;
+  width: 90%;
+  height: 66%;
+  object-fit: contain;
+  filter: drop-shadow(1px 12px 11px #61414a37);
+}
+.pickup-label { top: 71%; left: 4%; }
+.provider-label { top: 63%; right: 4%; }
+.ambulance-access { right: 5%; bottom: 4.5%; }
+
+.prescription-sheet {
+  position: absolute;
+  top: 23%;
+  left: 11%;
+  width: 38%;
+  height: 56%;
+  transform: rotate(-7deg);
+  filter: drop-shadow(3px 10px 8px #51457c21);
+}
+.sample-document {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding: 10% 8%;
+  background: #fffffb;
+  color: #2a3453;
+  display: flex;
+  flex-direction: column;
+  gap: .55em;
+  font-size: clamp(8px, 1.15vw, 15px);
+  line-height: 1.25;
+}
+.sample-document-header { display: flex; gap: .5em; align-items: center; font-weight: 700; }
+.sample-document-header b { font: italic 1.75em Georgia, serif; color: var(--scene-accent); }
+.sample-document small { display: block; font-weight: 500; color: #535876; font-size: .73em; }
+.sample-rule { display: block; width: 100%; height: 1px; background: #bec4d7; }
+.sample-rule-short { width: 64%; }
+.sample-entry { position: relative; padding: .22em .12em; }
+.sample-entry i { position: absolute; inset: 0; border: 1px solid #7561b2; background: #a48bd52d; border-radius: 2px; transform-origin: left; }
+.prescription-phone {
+  position: absolute;
+  left: 32%;
+  top: 9%;
+  width: 36%;
+  height: 73%;
+  padding: 2.3%;
+  border: 1px solid #625d80;
+  border-radius: 12% / 7%;
+  background: linear-gradient(135deg, #4d4967, #22213c 36%, #302b4b);
+  box-shadow: 7px 13px 20px #3c2d6940;
+}
+.prescription-camera { position: absolute; z-index: 1; top: 3%; left: 41%; width: 18%; height: 2.2%; border-radius: 12px; background: #211d35; }
+.prescription-screen {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6%;
+  align-items: center;
+  justify-items: center;
+  height: 100%;
+  padding: 10% 6% 6%;
+  border-radius: 10% / 6%;
+  background: #ddd7ef;
+}
+.prescription-screen-label { font-size: clamp(8px, 1vw, 13px); font-weight: 750; }
+.prescription-capture { position: relative; width: 100%; overflow: hidden; }
+.prescription-capture .sample-document { padding: 9% 8% 16%; }
+.prescription-brackets { position: absolute; inset: 3%; }
+.prescription-brackets i { position: absolute; width: 13%; aspect-ratio: 1; border: solid #624ba6; border-width: 2px 0 0 2px; }
+.prescription-brackets i:nth-child(2) { right: 0; rotate: 90deg; }
+.prescription-brackets i:nth-child(3) { right: 0; bottom: 0; rotate: 180deg; }
+.prescription-brackets i:nth-child(4) { bottom: 0; rotate: 270deg; }
+.prescription-beam { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.prescription-beam::before { content: ''; display: block; height: 14%; background: linear-gradient(#9f84ed10, #8a67e05e); border-bottom: 2px solid #7251cf; }
+.prescription-shutter { width: 17%; aspect-ratio: 1; border-radius: 50%; background: #faf7ff; border: 1px solid #7665a1; }
+.prescription-recognition { top: 49%; right: 4%; display: grid; gap: 6px; }
+.prescription-recognition > strong { display: flex; gap: 4px; align-items: center; }
+.prescription-recognition svg { color: var(--scene-accent); }
+.recognition-heading { color: var(--scene-accent); font-weight: 750; font-size: .8em; text-transform: uppercase; letter-spacing: .07em; }
+.prescription-workflow { left: 50%; bottom: 4.5%; translate: -50% 0; display: flex; align-items: center; gap: clamp(3px, .65vw, 10px); white-space: nowrap; }
+
+@media (max-width: 1050px) {
+  .showcase-stage { width: calc(100% - 64px); }
+  .showcase-chapter[data-pinned] { min-height: 181svh; }
+}
+@media (max-width: 759px) {
+  .showcase-stage, .showcase-pharmacies .showcase-stage, .showcase-prescription .showcase-stage {
+    width: min(calc(100% - 36px), 540px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'copy' 'visual' 'rail';
+    padding-block: 36px 42px;
+    gap: 20px;
+  }
+  .showcase-art { max-height: none; border-radius: 12px; }
+  .showcase-title { font-size: clamp(2.1rem, 7.5vw, 3.7rem); margin-block: 13px; }
+  .showcase-description { margin-block: 13px 17px; }
+  .showcase-visual figcaption { margin-top: 6px; }
+  .scene-panel small { font-size: max(8px, .85em); }
+}
+@media (max-width: 380px) {
+  .medicine-search-preview { gap: 4px; }
+  .medicine-search-preview > svg { width: 13px; }
+  .scene-panel { padding: 5px; }
+  .scene-label { border-inline-start-width: 1px; }
+}
