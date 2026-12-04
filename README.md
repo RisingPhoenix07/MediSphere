@@ -4,12 +4,19 @@ Responsive patient-facing directories built with React, TypeScript, native CSS a
 
 ## Run locally
 
-Use Bun 1.3 or later. Run the commands from `frontend/`:
+Install Bun 1.3 or later on each development device. After cloning the repository, install the frontend dependencies from `frontend/`:
 
 ```sh
 cd frontend
-bun install
+bun install --frozen-lockfile
 bun run dev
+```
+
+Run `bun install --frozen-lockfile` on every new device or fresh clone, and again after dependency changes or deleting `node_modules/`. It installs the versions recorded in `bun.lock` without changing the lockfile. For subsequent starts, run `bun run dev` from `frontend/`.
+
+Run the available checks and production build from `frontend/`:
+
+```sh
 bun run typecheck
 bun test
 bun run build
