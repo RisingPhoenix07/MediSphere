@@ -24,7 +24,7 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
   const [open, setOpen] = useState(false);
   const closeMenu = () => setOpen(false);
 
-  return <header className="site-header">
+  return <header className={page === 'home' ? 'site-header home-header' : 'site-header'}>
     <div className="container header-inner">
       <Link to={{ page: 'home' }} className="brand" aria-label="MediSphere home" onNavigate={closeMenu}>
         <img src={medisphereLogo} width="56" height="56" alt="" />
@@ -34,7 +34,7 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
       <nav id="main-nav" className={open ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
         {links.map(link => <Link key={link.to.page} className="nav-link" activeClassName="active" to={link.to} onNavigate={closeMenu}>{link.label}
           {page === link.to.page && <m.span aria-hidden="true" className="nav-indicator"
-            layoutId={reduced ? undefined : 'primary-navigation'} transition={tween('layout')}/>}
+            layoutId="primary-navigation" transition={reduced ? { duration: 0 } : tween('layout')}/>}
         </Link>)}
       </nav>
       <div className="header-actions">

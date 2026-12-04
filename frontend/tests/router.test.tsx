@@ -202,6 +202,9 @@ describe('homepage and links', () => {
     const router = createRouter(browser);
     const page = renderToStaticMarkup(<RouterProvider router={router}><HomePage city="Dhaka" query="Napa" onQueryChange={() => {}}/></RouterProvider>);
     expect(page).toContain('id="medicine-search"');
+    expect(page).toContain('Skip to search');
+    expect(page).toContain('href="#services"');
+    expect(page.match(/data-hero-beat="heading-line"/g)).toHaveLength(3);
     expect(page).toContain('href="/pharmacies"');
     expect(page).toContain('href="/ambulance"');
     expect(page).toContain('href="/medicines"');

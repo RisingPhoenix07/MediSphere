@@ -36,8 +36,8 @@
 .showcase-chapter[data-pinned] { min-height: 228svh; }
 .showcase-chapter[data-pinned] .showcase-sticky {
   position: sticky;
-  top: 0;
-  min-height: 100svh;
+  top: var(--home-header-height, var(--header-min-height));
+  min-height: calc(100svh - var(--home-header-height, var(--header-min-height)));
   display: grid;
   align-items: center;
 }
@@ -135,6 +135,7 @@
   border-radius: 16px;
   background: radial-gradient(ellipse at 36% 24%, #fffdfbd9 3%, transparent 62%), var(--wash);
 }
+.showcase-chapter[data-pinned] .showcase-art { max-height: min(70svh, calc(100svh - var(--home-header-height, var(--header-min-height)) - 120px)); }
 .showcase-visual figcaption {
   margin-top: 9px;
   color: var(--ink);
@@ -284,6 +285,8 @@
 .sample-rule { display: block; width: 100%; height: 1px; background: #bec4d7; }
 .sample-rule-short { width: 64%; }
 .sample-entry { position: relative; padding: .22em .12em; }
+.sample-ink { width: 100%; height: auto; fill: none; stroke: #273f75; stroke-width: 1.48; stroke-linecap: round; stroke-linejoin: round; }
+.sample-ink path:nth-child(even) { stroke-width: 1.2; opacity: .88; }
 .sample-entry i { position: absolute; inset: 0; border: 1px solid #7561b2; background: #a48bd52d; border-radius: 2px; transform-origin: left; }
 .prescription-phone {
   position: absolute;
@@ -321,7 +324,7 @@
 .prescription-beam { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .prescription-beam::before { content: ''; display: block; height: 14%; background: linear-gradient(#9f84ed10, #8a67e05e); border-bottom: 2px solid #7251cf; }
 .prescription-shutter { width: 17%; aspect-ratio: 1; border-radius: 50%; background: #faf7ff; border: 1px solid #7665a1; }
-.prescription-recognition { top: 49%; right: 4%; display: grid; gap: 6px; }
+.prescription-recognition { top: 49%; right: 4%; display: grid; gap: 6px; max-inline-size: 28%; }
 .prescription-recognition > strong { display: flex; gap: 4px; align-items: center; }
 .prescription-recognition svg { color: var(--scene-accent); }
 .recognition-heading { color: var(--scene-accent); font-weight: 750; font-size: .8em; text-transform: uppercase; letter-spacing: .07em; }

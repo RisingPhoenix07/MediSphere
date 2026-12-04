@@ -55,7 +55,7 @@ const features: ShowcaseFeature[] = [
     headline: ['Your prescription.', 'Simplified.'],
     description: 'Choose a prescription image or PDF to preview file selection. Your file stays on your device.',
     cta: 'Upload Prescription',
-    note: 'Concept demo. Text recognition is not available.',
+    note: 'Fictional prescription. Example recognition is illustrative and not medically verified. Text recognition is not available.',
     timeline: prescription,
     Scene: PrescriptionScene,
   },
@@ -104,7 +104,7 @@ function FeatureChapter({ feature, index, onPrescription }: {
 }
 
 export default function FeatureShowcase({ onPrescription }: { onPrescription: () => void }) {
-  return <div className="feature-showcase" id="services">
+  return <div className="feature-showcase" id="services" tabIndex={-1}>
     {features.map((feature, index) => <FeatureChapter key={feature.id} feature={feature} index={index} onPrescription={onPrescription}/>)}
   </div>;
 }

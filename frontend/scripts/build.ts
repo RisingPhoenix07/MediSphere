@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { legacyMedicinePath, routeEntries } from '../src/router/routes';
+import { staticHome } from './static-home';
 
 const basePath = (Bun.env.PAGES_BASE_PATH ?? '').replace(/\/$/, '');
 
@@ -17,7 +18,7 @@ const result = await Bun.build({
 });
 if (!result.success) throw new AggregateError(result.logs, 'MediSphere build failed');
 
-const html = Bun.file('./dist/index.html');
+const html = await Bun.file('./dist/index.html').text();
 const staticPaths = [...routeEntries.map(([, { path }]) => path), legacyMedicinePath];
 for (const path of staticPaths) {
   if (path === '/' || path.includes('/:')) continue;
@@ -26,4 +27,9 @@ for (const path of staticPaths) {
   await Bun.write(`${directory}/index.html`, html);
 }
 await Bun.write('./dist/404.html', html);
+const rootMarker = '<div id="root"></div>';
+const logo = html.match(/href="([^"]*medisphere-logo[^"]*\.svg)"/)?.[1];
+if (!logo || !html.includes(rootMarker)) throw new Error('The static homepage is missing its mount point or logo.');
+await Bun.write('./dist/index.html', html.replace(rootMarker, () => `<div id="root">${staticHome(basePath, logo)}</div>`)
+  .replace('<noscript>Please enable JavaScript to use MediSphere.</noscript>', ''));
 console.log('Built MediSphere in dist/');

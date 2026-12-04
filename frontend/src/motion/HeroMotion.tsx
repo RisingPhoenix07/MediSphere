@@ -23,6 +23,6 @@ export function HeroHeading({ immediate, ...props }: HTMLMotionProps<'h1'> & { i
 
 export function HeroSearch({ immediate, ...props }: HTMLMotionProps<'form'> & { immediate?: boolean }) {
   const { reduced } = useContext(MotionSettings);
-  return <m.form {...props} layout={reduced || immediate ? false : 'position'}
-    layoutId={reduced || immediate ? undefined : 'route-hero-search'} transition={tween('shared')}/>;
+  return <m.form {...props} layout={immediate ? false : 'position'}
+    layoutId={immediate ? undefined : 'route-hero-search'} transition={reduced ? { duration: 0 } : tween('shared')}/>;
 }

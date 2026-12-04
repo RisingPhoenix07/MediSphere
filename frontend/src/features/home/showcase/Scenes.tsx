@@ -6,6 +6,7 @@ import bottle from '../../../assets/showcase/medicine-bottle.webp';
 import storefront from '../../../assets/showcase/pharmacy-storefront.webp';
 import storefrontSmall from '../../../assets/showcase/pharmacy-storefront-small.webp';
 import vehicle from '../../../assets/showcase/ambulance.webp';
+import { prescriptionEntries } from './prescriptionInk';
 
 function Panel({ className, beat, children }: { className: string; beat: string; children: ReactNode }) {
   return <div className={`scene-panel ${className}`} data-beat={beat} aria-hidden="true">{children}</div>;
@@ -112,8 +113,12 @@ function SampleDocument({ scan = false }: { scan?: boolean }) {
   return <div className="sample-document">
     <span className="sample-document-header"><b>Rx</b><span>Sample prescription<small>Fictional document</small></span></span>
     <span className="sample-rule"/>
-    <span className="sample-entry">Medicine A{scan && <i data-beat="recognition-one"/>}</span>
-    <span className="sample-entry">Medicine B{scan && <i data-beat="recognition-two"/>}</span>
+    {prescriptionEntries.map(({ name, strokes }, index) => <span className="sample-entry" key={name}>
+      <svg className="sample-ink" viewBox="0 0 172 30" aria-hidden="true">
+        {strokes.map(stroke => <path key={stroke} d={stroke}/>)}
+      </svg>
+      {scan && <i data-beat={`recognition-${index + 1}`}/>}
+    </span>)}
     <span className="sample-rule sample-rule-short"/>
     <small>For illustration only</small>
   </div>;
@@ -134,11 +139,15 @@ export function PrescriptionScene() {
         <div className="prescription-shutter"/>
       </div>
     </div>
-    <Diagram><Line beat="recognition-line" d="M309 241h68l31 27h94"/></Diagram>
+    <Diagram>
+      <Line beat="recognition-line-1" d="M375 234h20l28 24h44"/>
+      <Line beat="recognition-line-2" d="M375 265h18l22 28h52"/>
+    </Diagram>
     <Panel className="prescription-recognition" beat="prescription-panel">
       <span className="recognition-heading">Example text</span>
-      <strong><Icon name="check" size={14}/> Medicine A</strong>
-      <strong><Icon name="check" size={14}/> Medicine B</strong>
+      {prescriptionEntries.map(({ name }, index) => <strong key={name} data-beat={`recognized-text-${index + 1}`}>
+        <Icon name="check" size={14}/> {name.replace(' mg', '\u00a0mg')}
+      </strong>)}
     </Panel>
     <Panel className="prescription-workflow" beat="prescription-workflow">
       <strong>Image</strong><Icon name="arrow" size={13}/><strong>Recognize</strong><Icon name="arrow" size={13}/><strong>Identify</strong><Icon name="arrow" size={13}/><strong>Search</strong>
