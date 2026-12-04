@@ -9,7 +9,7 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription }:
     <div className="container">
       <div className="hero-copy">
         <p className="eyebrow">Your local healthcare partner <span /></p>
-        <HeroHeading id="hero-title">Find Medicines, Nearby Pharmacies &amp; Ambulance Services — <span>All in One Place</span></HeroHeading>
+        <HeroHeading id="hero-title" immediate>Find Medicines, Nearby Pharmacies &amp; Ambulance Services — <span>All in One Place</span></HeroHeading>
         <p className="hero-description">Search medicines, compare prices, locate nearby pharmacies, or find ambulance services when you need them.</p>
         <HeroSearch className="search-form" role="search" onSubmit={search}>
           <Icon name="search" size={25}/><label htmlFor="medicine-search" className="sr-only">Search for a medicine</label>

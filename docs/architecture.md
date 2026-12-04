@@ -1,8 +1,10 @@
 # Application architecture
 
-`frontend/src/main.tsx` creates the browser router and mounts `App.tsx`. `RouterProvider` exposes the store to `MainLayout`, route links, and the outlet. The layout keeps the header, main landmark, and footer mounted. The outlet renders Home, the directory route adapter, or a lazy status page. The directory adapter is eager because it also handles Ambulance.
+`frontend/src/main.tsx` creates the browser router and mounts `App.tsx`. `RouterProvider` exposes the store to `MainLayout`, route links, and the outlet. The layout keeps the header, main landmark, and footer mounted. The outlet renders Home, the directory route adapter, or a lazy status page. The destination page appears immediately. The outgoing Home or Find Medicine route leaves the layout and is hidden and inert during the shared search transition. The directory adapter is eager because it also handles Ambulance.
 
-The header home link and browser tab icon share the emblem in `frontend/src/assets/medisphere-mark.svg`. The header displays the MediSphere wordmark as text.
+At narrow widths the header uses two predictable rows for the brand, menu, and actions. This keeps its height stable across route changes.
+
+The header home link and browser tab icon use the original SVG file in `frontend/src/assets/medisphere-logo.svg`. The header also displays MediSphere as text so the name stays legible at small sizes.
 
 `router/routes.ts` defines paths and titles. `router/url.ts` parses and canonicalizes approved public payloads. `router/history.ts` manages the History API and restores scroll position. `CommitNavigation` updates route focus and scroll when destination content commits. The Bun build emits static entry HTML for each route and a 404 fallback. Navigation links retain real URLs for modified clicks and opening new tabs.
 

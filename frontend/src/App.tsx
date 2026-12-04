@@ -1,13 +1,28 @@
-import { lazy, Suspense, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useContext, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import type { ReactNode, Ref } from 'react';
+import { AnimatePresence, useIsPresent } from 'motion/react';
+import * as m from 'motion/react-m';
 import DirectoryPreferencesProvider from './features/directory/DirectoryPreferences';
 import DirectoryRoute from './features/directory/DirectoryRoute';
-import MotionProvider from './motion/MotionProvider';
+import MotionProvider, { MotionSettings } from './motion/MotionProvider';
+import { tween } from './motion/tokens';
 import HomePage from './features/home/HomePage';
 import type { City } from './features/directory/public-locations';
 import MainLayout from './layouts/MainLayout';
 import { RouterProvider, useRouterStore } from './router/RouterProvider';
 import type { RouterStore } from './router/history';
 const RouteMessage = lazy(() => import('./router/RouteMessage'));
+
+function RouteScreen({ page, children, ref }: { page: string; children: ReactNode; ref?: Ref<HTMLDivElement> }) {
+  const present = useIsPresent();
+  const { reduced } = useContext(MotionSettings);
+  const animated = !reduced && (page === 'home' || page === 'medicines');
+  return <m.div ref={ref} className="route-screen" inert={!present}
+    initial={false} animate={{ opacity: 1 }}
+    exit={animated ? { opacity: 0, transition: tween('micro') } : undefined}>
+    {children}
+  </m.div>;
+}
 
 function CommitNavigation({ snapshot }: { snapshot: ReturnType<RouterStore['getSnapshot']> }) {
   useLayoutEffect(() => {
@@ -36,7 +51,9 @@ function Outlet({ city }: { city: City }) {
   }
 
   return <Suspense fallback={<p className="container route-loading" role="status">Loading page…</p>}>
-    {content}
+    <AnimatePresence mode="popLayout" initial={false}>
+      <RouteScreen key={route.page} page={route.page}>{content}</RouteScreen>
+    </AnimatePresence>
     <CommitNavigation snapshot={snapshot}/>
   </Suspense>;
 }

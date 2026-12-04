@@ -12,7 +12,9 @@ The React timing source is `frontend/src/motion/tokens.ts`. Corresponding CSS ti
 
 Transitions use cubic-bezier(0.22, 1, 0.36, 1). Entrance movement is limited to small offsets and is never a dependency for displaying route content.
 
-`MotionProvider` subscribes to the system reduced-motion preference and loads the layout features through `LazyMotion`. `Header` renders one shared indicator. `HeroMotion` keeps the last eligible artwork URL in shell memory for crossfades. Artwork projects between dimensions while the search form projects its position. The destination layout takes effect immediately. The shared IDs belong to a single visible hero. Ambulance opts out of hero projections and entrances.
+`MotionProvider` subscribes to the system reduced-motion preference and loads the layout features through `LazyMotion`. `Header` renders one shared indicator. `HeroMotion` projects artwork dimensions and eligible search form positions. Each destination displays its own artwork. The destination layout takes effect immediately. Each shared ID links equivalent elements across routes. Ambulance opts out of hero projections and entrances.
+
+`App.tsx` displays the destination immediately with the shell mounted. `AnimatePresence` briefly retains an invisible, inert Home or Find Medicine route so Motion can measure the shared search form. The outgoing layer is clipped to the destination height, and the root reserves scrollbar space when routes have different heights. Home and Find Medicine share a search form position animation. The form uses projection as its only movement while the medicine hero text reveals independently.
 
 Find Medicine uses the reusable hero variants in `tokens.ts` for a 40 ms sequence. New cards use a 35 ms interval, while stable IDs prevent entrance replay for cards that remain in the results. Statistics update their displayed numbers directly during a short Motion tween, avoiding frame-by-frame React renders. CSS handles image zoom, shadows, search focus, mobile filter expansion, and the dialog scale entrance.
 

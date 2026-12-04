@@ -216,9 +216,7 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
     }
   }
 
-  return <m.div className={`directory-page directory-${kind}`}
-    initial={medicineMotion ? { opacity: 0, y: 8 } : false}
-    animate={medicineMotion ? { opacity: 1, y: 0 } : undefined} transition={tween('standard')}>
+  return <div className={`directory-page directory-${kind}`}>
     <section className="directory-hero" aria-labelledby="directory-title">
       {kind !== 'medicine' && <HeroArtwork className="directory-hero-image" image={heroImages[kind]} immediate={kind === "ambulance"}/>}
       <div className="directory-hero-inner">
@@ -234,7 +232,7 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
             else setLocalSearch(term);
             setPage(1);
             setMappedListing(null);
-          }} variants={medicineMotion ? medicineHeroItem : undefined}>
+          }}>
             <Icon name="search" size={22}/>
             <label className="sr-only" htmlFor="directory-search">Search {content.noun}</label>
             {kind === 'medicine' ? <MedicineSearchInput id="directory-search" placeholder={content.placeholder}
@@ -318,5 +316,5 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
       </div>)}
       <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setCartOpen(false)}>Close</button></div>
     </Modal>}
-  </m.div>;
+  </div>;
 }

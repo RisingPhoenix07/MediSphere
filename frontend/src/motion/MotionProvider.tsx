@@ -1,4 +1,4 @@
-import { createContext, useMemo, useRef, useSyncExternalStore } from 'react';
+import { createContext, useMemo, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { tween } from './tokens';
@@ -17,13 +17,11 @@ function subscribe(listener: () => void) {
 
 export const MotionSettings = createContext({
   reduced: false,
-  artwork: { current: null as string | null },
 });
 
 export default function MotionProvider({ children }: { children: ReactNode }) {
   const reduced = useSyncExternalStore(subscribe, () => preference().matches, () => false);
-  const artwork = useRef<string | null>(null);
-  const settings = useMemo(() => ({ reduced, artwork }), [reduced]);
+  const settings = useMemo(() => ({ reduced }), [reduced]);
   return <MotionSettings.Provider value={settings}>
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'} transition={reduced ? { duration: 0 } : tween('standard')}>
       <LazyMotion features={loadFeatures} strict>{children}</LazyMotion>

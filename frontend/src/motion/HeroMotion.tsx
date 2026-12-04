@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef } from 'react';
+import { useContext } from 'react';
 import type { HTMLMotionProps } from 'motion/react';
 import * as m from 'motion/react-m';
 import { MotionSettings } from './MotionProvider';
@@ -7,18 +7,9 @@ import { tween } from './tokens';
 export function HeroArtwork({ className, image, immediate = false }: {
   className: string; image: string; immediate?: boolean;
 }) {
-  const { reduced, artwork } = useContext(MotionSettings);
-  const previous = useRef(artwork.current).current;
-  useLayoutEffect(() => {
-    artwork.current = immediate ? null : image;
-    return () => { artwork.current = null; };
-  }, [artwork, image, immediate]);
-
+  const { reduced } = useContext(MotionSettings);
   return <m.div layout={reduced || immediate ? false : true}
-    layoutId={reduced || immediate ? undefined : "route-hero-art"} transition={tween('shared')} className={className} aria-hidden="true" style={{ backgroundImage: `url("${image}")` }}>
-    {previous && previous !== image && !reduced && !immediate &&
-      <div className="hero-art-outgoing" style={{ backgroundImage: `url("${previous}")` }}/>}
-  </m.div>;
+    layoutId={reduced || immediate ? undefined : "route-hero-art"} transition={tween('shared')} className={className} aria-hidden="true" style={{ backgroundImage: `url("${image}")` }}/>;
 }
 
 export function HeroHeading({ immediate, ...props }: HTMLMotionProps<'h1'> & { immediate?: boolean }) {
