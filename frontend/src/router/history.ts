@@ -27,15 +27,32 @@ function entryFrom(state: unknown) {
   return undefined;
 }
 
-export function createRouter(browser: Browser) {
+export function createRouter(browser: Browser, basePath = '') {
   const { history, location } = browser;
+  function readLocation(href: string) {
+    const url = new URL(href);
+    if (basePath && (url.pathname === basePath || url.pathname.startsWith(basePath + '/'))) {
+      url.pathname = url.pathname.slice(basePath.length) || '/';
+    }
+    return readRoute(url);
+  }
+
+  function withBase(href: string) {
+    if (!basePath) return href;
+    const queryIndex = href.indexOf('?');
+    const pathname = queryIndex === -1 ? href : href.slice(0, queryIndex);
+    const query = queryIndex === -1 ? '' : href.slice(queryIndex);
+    return basePath + pathname + (pathname.endsWith('/') ? '' : '/') + query;
+  }
+
+  const hrefFor = (target: NavigationTarget) => withBase(routeHref(target));
   const listeners = new Set<() => void>();
   const positions = new Map<string, Viewport>();
   const session = Math.random().toString(36).slice(2);
   let serial = 0;
   const nextEntry = () => `${session}-${++serial}`;
   let entry = entryFrom(history.state) ?? nextEntry();
-  let snapshot: Snapshot = { route: readRoute(new URL(location.href)), localQuery: '', focus: false };
+  let snapshot: Snapshot = { route: readLocation(location.href), localQuery: '', focus: false };
   let identity = routeIdentity(snapshot.route);
 
   function rememberScroll() {
@@ -53,7 +70,7 @@ export function createRouter(browser: Browser) {
   }
 
   function syncEntry() {
-    const href = canonicalHref(snapshot.route) + location.hash;
+    const href = withBase(canonicalHref(snapshot.route)) + location.hash;
     if (entryFrom(history.state) !== entry || href !== location.pathname + location.search + location.hash) {
       history.replaceState({ medisphereEntry: entry }, '', location.origin + href);
     }
@@ -65,7 +82,7 @@ export function createRouter(browser: Browser) {
     const restore = nextEntryId === entry ? undefined : positions.get(nextEntryId);
     if (nextEntryId !== entry) rememberScroll();
     entry = nextEntryId;
-    const route = readRoute(new URL(location.href));
+    const route = readLocation(location.href);
     identity = routeIdentity(route);
     const focus = previous.pathname !== route.pathname;
     publish({ route, localQuery: '', focus, viewport: restore ?? (focus && !location.hash ? top : undefined) });
@@ -73,8 +90,8 @@ export function createRouter(browser: Browser) {
   }
 
   function change(target: NavigationTarget, options: NavigateOptions, replace: boolean) {
-    const href = routeHref(target);
-    const route = readRoute(new URL(href, location.href));
+    const href = hrefFor(target);
+    const route = readLocation(new URL(href, location.href).href);
     // Free text stays in this snapshot only. History entries contain just a scroll key.
     const localQuery = target.page === 'medicines' && route.page === 'medicines' && !route.payload?.query ?
       (target.payload?.query?.trim().slice(0, 100) ?? '') : '';
@@ -98,6 +115,7 @@ export function createRouter(browser: Browser) {
   }
 
   return {
+    hrefFor,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);

@@ -102,6 +102,18 @@ describe('route URLs', () => {
 });
 
 describe('History API', () => {
+  test('keeps direct entries and browser navigation inside the Pages project path', () => {
+    const { browser } = browserAt('/MediSphere/find-medicine/?q=Napa');
+    const router = createRouter(browser, '/MediSphere');
+    router.connect();
+    expect(browser.location.pathname + browser.location.search).toBe('/MediSphere/medicines/?query=Napa');
+    expect(router.hrefFor({ page: 'home' })).toBe('/MediSphere/');
+    router.navigate({ page: 'pharmacies', payload: { radius: 3 } });
+    expect(browser.location.pathname + browser.location.search).toBe('/MediSphere/pharmacies/?radius=3');
+    router.back();
+    expect(router.getSnapshot().route.page).toBe('medicines');
+  });
+
   test('initializes from a direct URL and reconstructs on refresh', () => {
     const { browser, counts } = browserAt('/pharmacies/?openNow=true&radius=3&location=Dhanmondi');
     const router = createRouter(browser);

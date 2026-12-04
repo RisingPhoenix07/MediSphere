@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
 import { useRouterStore } from './RouterProvider';
-import { routeHref } from './url';
 import type { NavigationTarget } from './router.types';
 
 type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href' | 'aria-current'> & {
@@ -35,5 +34,5 @@ export default function Link({ to, activeClassName, markActive = false, onNaviga
   }
 
   const classes = active && activeClassName ? [className, activeClassName].filter(Boolean).join(' ') : className;
-  return <a {...props} href={routeHref(to)} className={classes} aria-current={active ? 'page' : undefined} onClick={follow}/>;
+  return <a {...props} href={router.hrefFor(to)} className={classes} aria-current={active ? 'page' : undefined} onClick={follow}/>;
 }

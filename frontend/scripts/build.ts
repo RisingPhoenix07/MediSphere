@@ -1,14 +1,19 @@
 import { mkdir } from 'node:fs/promises';
 import { legacyMedicinePath, routeEntries } from '../src/router/routes';
 
+const basePath = (Bun.env.PAGES_BASE_PATH ?? '').replace(/\/$/, '');
+
 const result = await Bun.build({
   entrypoints: ['./index.html'],
   target: 'browser',
   outdir: './dist',
-  publicPath: '/',
+  publicPath: basePath + '/',
   minify: true,
   splitting: true,
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: {
+    'process.env.NODE_ENV': '"production"',
+    MEDISPHERE_BASE_PATH: JSON.stringify(basePath),
+  },
 });
 if (!result.success) throw new AggregateError(result.logs, 'MediSphere build failed');
 
