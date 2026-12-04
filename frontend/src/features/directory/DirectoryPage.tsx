@@ -1,0 +1,285 @@
+import { useRef, useState } from 'react';
+import Icon from '../../components/Icon';
+import type { IconName } from '../../components/Icon';
+import Modal from '../../components/Modal';
+import DirectoryFilters, { SortSelect } from './DirectoryFilters';
+import DirectoryMap from './DirectoryMap';
+import ListingCard from './ListingCard';
+import { formatNumber, listings, taka } from './directory.data';
+import type { Listing, Pharmacy } from './directory.data';
+import { filters, priceLimits, sorts } from './directory.filters';
+import type { SelectedFilters } from './directory.filters';
+import type { DirectoryKind } from './directory.types';
+import { normalizeMedicineText } from './public-medicines';
+import medicineHero from '../../assets/directory/medicine-hero.webp';
+import pharmacyHero from '../../assets/directory/pharmacy-hero.webp';
+import ambulanceHero from '../../assets/directory/ambulance-hero.webp';
+import './directory.css';
+
+const heroImages = { medicine: medicineHero, pharmacy: pharmacyHero, ambulance: ambulanceHero };
+
+const pageContent = {
+  medicine: {
+    label: 'Find Medicines', heading: 'Search & Buy Medicines Nearby',
+    description: (city: string) => `Find genuine medicines, compare prices, check availability, and order from nearby pharmacies in ${city}.`,
+    placeholder: 'Search by medicine name, brand, or generic name', results: 'Medicine Results', noun: 'medicines', pageSize: 9,
+  },
+  pharmacy: {
+    label: 'Pharmacies', heading: 'Find Trusted Pharmacies Near You',
+    description: (city: string) => `Locate nearby pharmacies in ${city}, check medicine stock, compare delivery options and visiting hours.`,
+    placeholder: 'Search by pharmacy name, area, or medicine availability', results: 'Nearby Pharmacies', noun: 'pharmacies', pageSize: 6,
+  },
+  ambulance: {
+    label: 'Ambulance', heading: 'Request Emergency Ambulance Support',
+    description: (city: string) => `Find nearby ambulance services and compare estimated arrival times and fares from providers in ${city}.`,
+    placeholder: 'Enter your area, hospital, or emergency pickup point', results: 'Available Ambulance Services', noun: 'ambulance providers', pageSize: 6,
+  },
+};
+
+const ambulanceBenefits: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'clock', title: '24/7 Support', text: 'Emergency assistance anytime' },
+  { icon: 'pin', title: 'Nearest Units', text: 'Find the closest ambulances' },
+  { icon: 'bolt', title: 'Fast Response', text: 'Compare estimated arrival times' },
+];
+
+function matchesQuery(item: Listing, query: string) {
+  let text = item.name;
+  if (item.kind === 'medicine') text += ` ${item.generic} ${item.strength} ${item.category} ${item.provider}`;
+  if (item.kind === 'pharmacy') {
+    const stock = listings.medicine.flatMap(medicine => medicine.kind === 'medicine' && medicine.provider === item.name && medicine.stock !== 'Out of Stock' ? [medicine.name, medicine.generic] : []);
+    text += ` ${item.address} ${item.services.join(' ')} ${stock.join(' ')}`;
+  }
+  if (item.kind === 'ambulance') text += ` ${item.provider} ${item.area} Dhaka ${item.services.join(' ')}`;
+  const haystack = normalizeMedicineText(text);
+  return normalizeMedicineText(query).split(/\s+/).every(word => haystack.includes(word));
+}
+
+type Stat = { icon: IconName; title: string; text: string; value?: string };
+function statsFor(kind: DirectoryKind, items: Listing[], city: string): Stat[] {
+  if (kind === 'medicine') {
+    const inStock = items.filter(item => item.kind === 'medicine' && item.stock !== 'Out of Stock');
+    const prices = inStock.flatMap(item => item.kind === 'medicine' ? [item.price] : []);
+    return [
+      { icon: 'pill', title: `${items.length} Medicines Found`, text: `For your search in ${city}` },
+      { icon: 'store', title: `${new Set(inStock.map(item => 'provider' in item ? item.provider : '')).size} Pharmacies Available`, text: 'With matching medicines in stock' },
+      { icon: 'tag', title: 'Best Price Found', value: prices.length ? taka(Math.min(...prices), 2) : undefined, text: prices.length ? 'Lowest in-stock price' : 'No matching prices' },
+    ];
+  }
+  if (kind === 'pharmacy') {
+    const open = items.filter(item => item.kind === 'pharmacy' && item.open).length;
+    const delivery = items.filter(item => item.kind === 'pharmacy' && item.freeDelivery).length;
+    return [
+      { icon: 'store', title: `${items.length} Pharmacies Found`, text: `In and around ${city}` },
+      { icon: 'clock', title: `${open} Open Now`, text: 'Pharmacies with sample opening hours' },
+      { icon: 'truck', title: 'Free Delivery', text: `Available at ${delivery} sample locations` },
+    ];
+  }
+  const arrival = items.filter(item => item.kind === 'ambulance' && item.available && item.arrival <= 15).length;
+  const prices = items.flatMap(item => item.kind === 'ambulance' ? [item.price] : []);
+  return [
+    { icon: 'ambulance', title: `${items.length} Ambulances Nearby`, text: `Across ${city} and surrounding areas` },
+    { icon: 'clock', title: `${arrival} Available Within 15 min`, text: 'Based on sample arrival times' },
+    { icon: 'coins', title: 'Lowest Starting Fare', value: prices.length ? taka(Math.min(...prices)) : undefined, text: prices.length ? '' : 'No matching fares' },
+  ];
+}
+
+function ListingDetails({ item, request, onClose }: { item: Listing; request: boolean; onClose: () => void }) {
+  return <Modal title={item.name} onClose={onClose}>
+    <p className="demo-note">{request ? 'This is a sample listing. Ambulance booking and dispatch are unavailable here.' : 'Sample listing for the MediSphere prototype.'}</p>
+    {item.kind === 'medicine' && <>
+      <p>{item.generic} · {item.strength} · {item.category}</p>
+      <p>{item.provider} · {item.distance} km</p>
+      <p><strong>{taka(item.price, 2)}</strong> · {item.stock} · {item.prescription ? 'Prescription required' : 'No prescription required'}</p>
+    </>}
+    {item.kind === 'pharmacy' && <>
+      <p>{item.address} · {item.distance} km</p>
+      <p>{item.open ? 'Open now' : 'Closed'} · {formatNumber(item.inventory)} catalog items</p>
+      <p>{item.services.join(' · ')}</p>
+    </>}
+    {item.kind === 'ambulance' && <>
+      <p>{item.provider} · {item.area}, Dhaka</p>
+      <p>{item.arrival} min estimated arrival · {taka(item.price)} estimated fare</p>
+      <p>{item.features.join(' · ')}</p>
+    </>}
+    <div className="modal-footer"><button type="button" className="button secondary" onClick={onClose}>Close</button></div>
+  </Modal>;
+}
+
+export default function DirectoryPage({ kind, city, area, routeQuery, availability, distance, onSearch, onAvailability, onDistance, onClearRouteFilters }: {
+  kind: DirectoryKind; city: string; area?: string; routeQuery?: string; availability?: string; distance?: string;
+  onSearch?: (query: string) => void;
+  onAvailability: (values: string[]) => string[];
+  onDistance?: (values: string[]) => void;
+  onClearRouteFilters: (resetSearch: boolean) => void;
+}) {
+  const content = pageContent[kind];
+  const defaultPrice = kind === 'pharmacy' ? [0, 0] as const : priceLimits[kind];
+  const form = useRef<HTMLFormElement>(null);
+  const [localSearch, setLocalSearch] = useState('');
+  const query = routeQuery ?? localSearch;
+  const [localFilters, setLocalFilters] = useState<SelectedFilters>({});
+  const selected: SelectedFilters = {
+    ...localFilters,
+    Availability: [...(localFilters.Availability ?? []), ...(availability ? [availability] : [])],
+    Distance: distance ? [distance] : [],
+  };
+  const [price, setPrice] = useState<readonly [number, number]>(defaultPrice);
+  const [sort, setSort] = useState('');
+  const [page, setPage] = useState(1);
+  const [listView, setListView] = useState(false);
+  const [detail, setDetail] = useState<{ item: Listing; request: boolean } | null>(null);
+  const [cart, setCart] = useState<string[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mappedPharmacy, setMappedPharmacy] = useState<Pharmacy | null>(null);
+  const searchScope = JSON.stringify([city, area, query, availability, distance]);
+  const [previousScope, setPreviousScope] = useState(searchScope);
+  if (previousScope !== searchScope) {
+    setPreviousScope(searchScope);
+    setPage(1);
+    setMappedPharmacy(null);
+    setDetail(null);
+  }
+  const items = city === 'Dhaka' ? listings[kind].filter(item => {
+    if (area && item.kind === 'pharmacy' && !item.address.toLowerCase().includes(area.toLowerCase())) return false;
+    if (area && item.kind === 'ambulance' && !item.area.toLowerCase().includes(area.toLowerCase())) return false;
+    return matchesQuery(item, query);
+  }) : [];
+  const filtered = items.filter(item =>
+    (!('price' in item) || (item.price >= price[0] && item.price <= price[1])) &&
+    filters[kind].every(group => {
+      const values = selected[group.label];
+      return !values?.length || group.choices.some(choice => values.includes(choice.label) && choice.matches(item));
+    }));
+  const compare = sorts[kind].find(option => option.label === sort)?.compare;
+  if (compare) filtered.sort(compare);
+  const pageCount = Math.ceil(filtered.length / content.pageSize);
+  const activePage = Math.min(page, Math.max(pageCount, 1));
+  const start = (activePage - 1) * content.pageSize;
+  const currentResults = filtered.slice(start, start + content.pageSize);
+
+  function clearFilters(resetSearch = false) {
+    if (resetSearch) {
+      form.current?.reset();
+      setLocalSearch('');
+    }
+    onClearRouteFilters(resetSearch);
+    setLocalFilters({});
+    setPrice(defaultPrice);
+    setSort('');
+    setPage(1);
+  }
+
+  function sortResults(value: string) {
+    setSort(value);
+    setPage(1);
+  }
+
+  function primaryAction(item: Listing) {
+    if (item.kind === 'medicine') {
+      if (cart.includes(item.id)) setCartOpen(true);
+      else setCart(previous => [...previous, item.id]);
+    } else if (item.kind === 'pharmacy') {
+      setMappedPharmacy(item);
+      const map = document.getElementById('directory-map');
+      map?.focus({ preventScroll: true });
+      map?.scrollIntoView({ block: 'nearest' });
+    } else {
+      setDetail({ item, request: true });
+    }
+  }
+
+  return <div className={`directory-page directory-${kind}`}>
+    <section className="directory-hero" aria-labelledby="directory-title">
+      <div className="directory-hero-image" aria-hidden="true" style={{ backgroundImage: `url("${heroImages[kind]}")` }}/>
+      <div className="directory-hero-inner">
+        <div className="directory-hero-copy">
+          <p className="eyebrow">{content.label}<span/></p>
+          <h1 id="directory-title">{content.heading}</h1>
+          <p className="directory-description">{content.description(city)}</p>
+          <form ref={form} className="directory-search search-form" role="search" onSubmit={event => {
+            event.preventDefault();
+            const term = String(new FormData(event.currentTarget).get('query') ?? '').trim();
+            if (onSearch) onSearch(term);
+            else setLocalSearch(term);
+            setPage(1);
+            setMappedPharmacy(null);
+          }}>
+            <Icon name="search" size={22}/>
+            <label className="sr-only" htmlFor="directory-search">Search {content.noun}</label>
+            <input key={routeQuery} id="directory-search" name="query" type="search" placeholder={content.placeholder} defaultValue={routeQuery} maxLength={100}/>
+            <button type="submit" className="button primary">{kind === 'ambulance' ? 'Find Ambulance' : 'Search'}</button>
+          </form>
+          {kind === 'ambulance' && <ul className="ambulance-benefits">
+            {ambulanceBenefits.map(benefit => <li key={benefit.title}>
+              <Icon name={benefit.icon} size={22}/><span><strong>{benefit.title}</strong><small>{benefit.text}</small></span>
+            </li>)}
+          </ul>}
+        </div>
+      </div>
+    </section>
+    <div className="directory-layout">
+      <DirectoryFilters kind={kind} items={items} selected={selected} price={price} sort={sort}
+        onFilter={(label, values) => {
+          if (label === 'Distance') onDistance?.(values);
+          else {
+            const next = label === 'Availability' ? onAvailability(values) : values;
+            setLocalFilters(previous => ({ ...previous, [label]: next }));
+          }
+          setPage(1);
+        }}
+        onPrice={next => { setPrice(next); setPage(1); }} onSort={sortResults} onClear={() => clearFilters()}/>
+      <div className="directory-content">
+        <div className="directory-stats">
+          {statsFor(kind, filtered, city).map(stat => <div className="directory-stat" key={stat.icon}>
+            <Icon name={stat.icon} size={30}/><div><strong>{stat.title}</strong>
+              <div className="stat-detail">{stat.value && <b>{stat.value}</b>}{stat.text && <span>{stat.text}</span>}</div>
+            </div>
+          </div>)}
+        </div>
+        <div className={kind === 'medicine' || city !== 'Dhaka' ? 'results-layout' : 'results-layout with-map'}>
+          <section className="directory-results" aria-labelledby="directory-results-title">
+            <div className="results-heading">
+              <div>
+                <h2 id="directory-results-title">{content.results}</h2>
+                <p aria-live="polite">{filtered.length > 0 ? `Showing ${start + 1}–${start + currentResults.length} of ${filtered.length} sample ${content.noun}` : `0 sample ${content.noun}`}</p>
+              </div>
+              <div className="results-tools">
+                <SortSelect kind={kind} value={sort} onChange={sortResults} showLabel/>
+                {kind === 'medicine' && <div className="view-switch" role="group" aria-label="Results view">
+                  <button type="button" aria-pressed={!listView} aria-label="Grid view" onClick={() => setListView(false)}><Icon name="grid" size={15}/></button>
+                  <button type="button" aria-pressed={listView} aria-label="List view" onClick={() => setListView(true)}><Icon name="list" size={15}/></button>
+                </div>}
+                {cart.length > 0 && <button type="button" className="button secondary cart-button" aria-label={`View demo cart with ${cart.length} items`} onClick={() => setCartOpen(true)}><Icon name="cart" size={15}/>{cart.length}</button>}
+              </div>
+            </div>
+            {currentResults.length > 0 ? <div className={`listing-grid${listView ? ' list-view' : ''}`}>
+              {currentResults.map(item => <ListingCard key={item.id} item={item} inCart={cart.includes(item.id)}
+                onDetails={() => setDetail({ item, request: false })} onPrimary={() => primaryAction(item)}/>)}
+            </div> : <div className="directory-empty">
+              <Icon name="search" size={28}/>
+              <h3>{city !== 'Dhaka' ? `Sample listings are unavailable in ${city}` : 'No matching results'}</h3>
+              <p>{city !== 'Dhaka' ? 'Select Dhaka to explore the sample directory.' : 'Try a different search or clear your filters.'}</p>
+              {city === 'Dhaka' && <button type="button" className="button secondary" onClick={() => clearFilters(true)}>Reset search</button>}
+            </div>}
+          </section>
+          {kind !== 'medicine' && city === 'Dhaka' && <DirectoryMap kind={kind} selected={mappedPharmacy}/>}
+        </div>
+        {pageCount > 1 && <nav className="directory-pagination" aria-label="Result pages">
+          <button type="button" aria-label="Previous page" disabled={activePage === 1} onClick={() => setPage(activePage - 1)}><Icon name="chevron" size={15}/></button>
+          {Array.from({ length: pageCount }, (_, index) => <button key={index} type="button" aria-label={`Page ${index + 1}`}
+            aria-current={index + 1 === activePage ? 'page' : undefined} onClick={() => setPage(index + 1)}>{index + 1}</button>)}
+          <button type="button" aria-label="Next page" disabled={activePage === pageCount} onClick={() => setPage(activePage + 1)}><Icon name="chevron" size={15}/></button>
+        </nav>}
+      </div>
+    </div>
+    {detail && <ListingDetails {...detail} onClose={() => setDetail(null)}/>}
+    {cartOpen && <Modal title="Demo cart" onClose={() => setCartOpen(false)}>
+      <p className="demo-note">This cart is a preview. Checkout is unavailable.</p>
+      {cart.length === 0 && <p>Your cart is empty.</p>}
+      {listings.medicine.filter(item => cart.includes(item.id)).map(item => <div key={item.id} className="result-row">
+        <span>{item.name}</span><button type="button" className="text-button" aria-label={`Remove ${item.name}`} onClick={() => setCart(previous => previous.filter(id => id !== item.id))}>Remove</button>
+      </div>)}
+      <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setCartOpen(false)}>Close</button></div>
+    </Modal>}
+  </div>;
+}
