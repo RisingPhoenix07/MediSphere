@@ -1,0 +1,27 @@
+# SDG impact footer
+
+`frontend/src/components/SiteFooter.tsx` renders MediSphere's SDG Target 3.8 mission, an illustration of healthcare access, four prototype focus areas, and the official Goal 3 resource. The copy describes how the project explores medicine discovery, price transparency, service discovery, and inclusive coordination. The copyright and prototype disclosure follow the impact section.
+
+`MainLayout` mounts one footer after the main landmark on all patient pages, including directory routes, the legacy medicine URL, Blood Donation views, and the 404 screen. The footer has no route state or effects. `frontend/scripts/build.ts` resolves the bundled artwork URLs and passes them to the same component in `frontend/scripts/static-home.tsx`. The CSS lives in `frontend/src/components/site-footer.css` and is imported by `styles/global.css`.
+
+## Artwork and usage
+
+| Local asset under `frontend/src/assets/sdg/` | Source and usage | Bytes |
+| --- | --- | ---: |
+| `sdg-goal-3.png` | Original English colour tile `E-WEB-Goal-03.png` from the [United Nations SDG Icons WEB pack](https://www.un.org/sustainabledevelopment/wp-content/uploads/2025/07/E-SDG-Icons-WEB.zip). The complete square is displayed in the mission banner on a white mat. | 48,444 |
+| `sdg-wordmark.png` | Original English horizontal colour wordmark `E_SDG_logo_horizontal_Transparent_WEB.png` from the [United Nations non-UN logo and wheel pack](https://www.un.org/sustainabledevelopment/wp-content/uploads/2025/07/E-SDG-logos-SDG-wheel_No-UN-Emblem.zip). Its integrated 17-colour wheel appears once, on the white resource panel. | 46,079 |
+| `universal-healthcare-illustration.webp` | Original ImageGen illustration commissioned for MediSphere, served as a transparent 1080 × 810 WebP. The scene depicts a South Asian clinician and older woman in conversation against a green globe and community network. | 132,572 |
+
+The official graphics are used for informational reference in a non-commercial prototype. Keep the Goal 3 title, number and pictogram intact, and preserve the wordmark's colours, proportions, and clear space on white. Keep both official graphics separate from MediSphere branding. The resource area credits the UN and explains the absence of endorsement. Commercial and fundraising use require prior UN permission and a licence. The usage terms date the general permission through December 2030 unless the UN advises otherwise. [UN communications materials](https://www.un.org/sustainabledevelopment/news/communications-material/) · [UN visual identity guidelines](https://www.un.org/sustainabledevelopment/wp-content/uploads/2023/09/E_SDG_Guidelines_Sep20238.pdf)
+
+The Goal 3 campaign card and indicator infographics are available from the official Goal 3 page. They were omitted from the shared footer because they cover a broader set of targets and contain year-specific information. The resource area links directly to the source. [UN Goal 3](https://sdgs.un.org/goals/goal3)
+
+The illustration was created with the built-in ImageGen tool using this prompt.
+
+> Use case: illustration-story. Create a premium original editorial spot illustration for the right panel of a navy-to-forest-green global health website footer. Genuinely transparent alpha background. Landscape 4:3 composition, artwork as one cohesive centered silhouette with comfortable transparent outside breathing room. Foreground: two clearly readable adult figures, a friendly South Asian woman clinician in subdued mint teal scrubs with stethoscope and a South Asian older adult woman in warm muted ochre/clay traditional clothing, in a dignified conversational moment, both shown from roughly waist up. Behind them a large emerald globe with subtle fine meridians and clean non-literal land masses, a few fine orbital routes and small network nodes suggesting community access. Layered contemporary editorial screenprint with sharp vector-like shapes, restrained subtle grain, sophisticated slightly geometric silhouette, ink navy shadows, misty mint highlights, controlled sea-green tones and tiny warm ochre accents. Distinct facial silhouettes, tidy human anatomy and edges, optimistic, quiet and sophisticated, designed to sit on dark green. Strong focal clarity at 320 CSS pixels. No logos of any kind, no flags, no text or pseudolettering, no brand marks, no charts, no separate circular badges, no photo background, no texture outside the overall silhouette, no white matte. Iconography must be original and avoid any resemblance to United Nations or SDG symbols.
+
+## Performance and verification
+
+The three local image files total 227,095 bytes (222 KiB). Each image reserves its aspect ratio and uses native lazy loading and async decoding. The navy-to-forest backdrop and orbital halo use CSS. The section is static, with a link hover transition using the shared motion token and the existing reduced-motion rules. Compared with the preceding simple footer build, the root entry CSS and JavaScript grew by about 1.7 KiB combined after gzip compression, excluding the separately served images.
+
+Run `bun run typecheck`, `bun test`, and `bun run build` from `frontend/`. Repeat the build with `PAGES_BASE_PATH=/MediSphere` and compare image URLs on the static homepage and live app. Check direct directory routes, the 404, the footer after the last Home showcase, 320px reflow, keyboard focus on the external link, forced colours, and the JavaScript-disabled homepage. Keep the footer in normal document flow when changing the visual layout.

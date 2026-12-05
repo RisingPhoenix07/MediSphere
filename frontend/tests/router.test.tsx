@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { isPageRequest } from '../scripts/page-requests';
+import { staticHome } from '../scripts/static-home';
+import App from '../src/App';
+import { bloodViews } from '../src/features/blood/options';
 import DirectoryRoute from '../src/features/directory/DirectoryRoute';
 import { nearbySupportedCity } from '../src/features/directory/city-proximity';
 import HomePage, { medicineSearchTarget } from '../src/features/home/HomePage';
 import Link, { isPlainLinkClick } from '../src/router/Link';
 import { RouterProvider } from '../src/router/RouterProvider';
 import { createRouter } from '../src/router/history';
-import { formatPath, matchPath } from '../src/router/routes';
+import { formatPath, legacyMedicinePath, matchPath, routeEntries } from '../src/router/routes';
 import { canonicalHref, readRoute, routeHref } from '../src/router/url';
 
 const origin = 'https://medisphere.test';
@@ -267,6 +270,56 @@ describe('homepage and links', () => {
     expect(isPlainLinkClick(click, { ...link, target: '_blank' })).toBe(false);
     expect(isPlainLinkClick(click, { ...link, download: true })).toBe(false);
     expect(isPlainLinkClick(click, { ...link, href: 'https://example.org/' })).toBe(false);
+  });
+});
+
+describe('site footer', () => {
+  function renderRoute(path: string) {
+    const { browser } = browserAt(path);
+    return renderToStaticMarkup(<App router={createRouter(browser)}/>);
+  }
+
+  function expectSiteFooter(markup: string) {
+    expect(markup.match(/<footer\b/g)).toHaveLength(1);
+    expect(markup).toContain('</main><footer class="site-footer">');
+    const footer = markup.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+    expect(footer).toContain('Target 3.8 — Universal Health Coverage');
+    expect(footer).toContain('Healthcare Access <span>for Everyone.</span>');
+    expect(footer).toContain('How MediSphere Aligns with SDG 3.8');
+    expect(footer.match(/<li>/g)).toHaveLength(4);
+    expect(footer.match(/<img\b/g)).toHaveLength(3);
+    expect(footer).toContain('href="https://sdgs.un.org/goals/goal3"><span>Explore Sustainable Development Goal 3</span>');
+    expect(footer).toContain('Healthcare platform · Frontend prototype');
+    return footer;
+  }
+
+  const paths = [
+    ...routeEntries.map(([, { path }]) => path),
+    `${legacyMedicinePath}?q=Napa`,
+    '/unknown/page',
+    ...bloodViews.map(view => routeHref({ page: 'blood', payload: { view } })),
+  ];
+
+  for (const path of paths) {
+    test(`renders one visible shell footer for ${path}`, () => {
+      expectSiteFooter(renderRoute(path));
+    });
+  }
+
+  test('renders the same footer in the static homepage at the Pages base path', () => {
+    const markup = staticHome('/MediSphere', '/MediSphere/medisphere-logo.svg');
+    expect(markup).toContain('href="/MediSphere/medicines/"');
+    expect(expectSiteFooter(markup)).toBe(expectSiteFooter(renderRoute('/')));
+  });
+
+  test('uses the emitted artwork paths when provided by the static build', () => {
+    const artwork = {
+      goalIcon: '/MediSphere/sdg-goal-3-abc.png',
+      wordmark: '/MediSphere/sdg-wordmark-def.png',
+      illustration: '/MediSphere/universal-healthcare-illustration-ghi.webp',
+    };
+    const footer = expectSiteFooter(staticHome('/MediSphere', '/MediSphere/medisphere-logo.svg', artwork));
+    for (const src of Object.values(artwork)) expect(footer).toContain(`src="${src}"`);
   });
 });
 

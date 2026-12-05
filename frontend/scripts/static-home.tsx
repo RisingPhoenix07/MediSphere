@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import SiteFooter, { type siteFooterArtwork } from '../src/components/SiteFooter';
 import Hero from '../src/features/home/Hero';
 
-export function staticHome(basePath: string, logo: string) {
+export function staticHome(basePath: string, logo: string, artwork?: typeof siteFooterArtwork) {
   const noop = () => {};
   return renderToStaticMarkup(<>
     <header className="site-header hero-static-header">
@@ -10,5 +11,6 @@ export function staticHome(basePath: string, logo: string) {
       </div>
     </header>
     <main id="main"><Hero staticBasePath={basePath} query="" onQueryChange={noop} onSearch={noop} onPrescription={noop}/></main>
+    <SiteFooter artwork={artwork}/>
   </>);
 }
