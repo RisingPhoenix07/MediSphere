@@ -1,5 +1,5 @@
 import * as m from 'motion/react-m';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import medisphereLogo from '../assets/medisphere-logo.svg';
 import { MotionSettings } from '../motion/MotionProvider';
 import { tween } from '../motion/tokens';
@@ -18,6 +18,50 @@ const links: { to: NavigationTarget; label: string }[] = [
   { to: { page: 'blood' }, label: 'Blood Donation' },
   { to: { page: 'blog' }, label: 'Health Blog' },
 ];
+
+function HomeSearchShortcut({ onActivate }: { onActivate: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const showcase = document.querySelector('#main #services');
+    const header = button.current?.closest('header');
+    if (!showcase || !header || typeof IntersectionObserver === 'undefined') return;
+
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      // Use the strip just below the sticky header as the reading position.
+      const top = header.offsetHeight + 1;
+      const bottom = Math.max(0, window.innerHeight - top - 1);
+      observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+        rootMargin: `-${top}px 0px -${bottom}px 0px`,
+      });
+      observer.observe(showcase);
+    };
+    observe();
+    const headerSize = new ResizeObserver(observe);
+    headerSize.observe(header);
+    window.addEventListener('resize', observe);
+    return () => {
+      observer?.disconnect();
+      headerSize.disconnect();
+      window.removeEventListener('resize', observe);
+    };
+  }, []);
+
+  function skipToSearch() {
+    const input = document.querySelector<HTMLInputElement>('#main #medicine-search');
+    if (!input) return;
+    onActivate();
+    input.scrollIntoView({ block: 'center' });
+    input.focus({ preventScroll: true });
+  }
+
+  return <button ref={button} type="button" className="header-search-shortcut" inert={!visible} onClick={skipToSearch}>
+    <Icon name="search" size={16}/> Skip to search
+  </button>;
+}
 
 export default function Header({ city, onCityChange }: { city: City; onCityChange: (city: City) => void }) {
   const page = useCurrentPage();
@@ -38,6 +82,7 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
             layoutId="primary-navigation" transition={reduced ? { duration: 0 } : tween('layout')}/>}
         </Link>)}
       </nav>
+      {page === 'home' && <HomeSearchShortcut onActivate={closeMenu}/>}
       <div className="header-actions">
         <LocationSelector key={page} city={city} onCityChange={onCityChange}/>
         <a className="button install-app" href="https://github.com/RisingPhoenix07/MediSphere/releases">

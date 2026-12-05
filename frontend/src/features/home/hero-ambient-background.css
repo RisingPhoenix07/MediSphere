@@ -117,7 +117,5 @@
 }
 
 @media (max-width: 360px) {
-  .hero-stage-tools a[href="#services"] span,
-  .hero-stage-tools a:last-of-type svg { display: none; }
   .hero-stage-tools .hero-ambient-toggle { width: 24px; justify-content: center; }
 }

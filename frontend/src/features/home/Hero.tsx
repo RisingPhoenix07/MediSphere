@@ -5,7 +5,6 @@ import { HeroHeading, HeroSearch } from '../../motion/HeroMotion';
 import { MotionSettings } from '../../motion/MotionProvider';
 import Icon from '../../components/Icon';
 import MedicineSearchInput from '../directory/MedicineSearchInput';
-import Link from '../../router/Link';
 import { routeHref } from '../../router/url';
 import BenefitStrip from './BenefitStrip';
 import HeroAmbientBackground from './HeroAmbientBackground';
@@ -58,15 +57,6 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
     };
   }, [present, staticView]);
 
-  function skipToSearch() {
-    const input = root.current?.querySelector<HTMLInputElement>('#medicine-search');
-    if (!input) return;
-    const bounds = input.getBoundingClientRect();
-    const headerBottom = document.querySelector('.home-header')?.getBoundingClientRect().bottom ?? 0;
-    if (bounds.top < headerBottom || bounds.bottom > window.innerHeight) input.scrollIntoView({ block: 'center' });
-    input.focus({ preventScroll: true });
-  }
-
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (query.trim()) onSearch(query.trim());
@@ -81,9 +71,6 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
             <span className="hero-explore-line" aria-hidden="true"/>
             Scroll to explore <b aria-hidden="true">↓</b>
           </a>
-          <button type="button" onClick={skipToSearch}>Skip to search</button>
-          <a href="#services">Explore services <span aria-hidden="true">↓</span></a>
-          <Link to={{ page: 'ambulance' }}><Icon name="ambulance" size={16}/> Ambulance</Link>
           {!reduced && <button className="hero-ambient-toggle" type="button" aria-label={motionAction} title={motionAction}
             onClick={onToggleAmbient}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
