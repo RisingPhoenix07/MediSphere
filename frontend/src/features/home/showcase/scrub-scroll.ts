@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-export function bindBloodScroll(target: HTMLElement, pinned: boolean, update: (progress: number) => void) {
+export function bindShowcaseScroll(target: HTMLElement, pinned: boolean, update: (progress: number) => void) {
   gsap.registerPlugin(ScrollTrigger);
   const playhead = { progress: 0 };
   const timeline = gsap.timeline({

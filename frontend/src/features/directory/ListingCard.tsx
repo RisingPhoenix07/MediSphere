@@ -45,9 +45,9 @@ function PharmacySummary({ item }: { item: Pharmacy }) {
   </div>;
 }
 
-function AmbulanceSummary({ item }: { item: Ambulance }) {
+function AmbulanceSummary({ item, shared }: { item: Ambulance; shared: boolean }) {
   return <div className="listing-info">
-    <div className="listing-title"><h3>{item.name}</h3><span className={`listing-badge ${item.available ? '' : 'inactive'}`}>{item.available ? 'Available Now' : 'Scheduled'}</span></div>
+    <div className="listing-title"><m.h3 layoutId={shared ? `${item.id}-detail-title` : undefined}>{item.name}</m.h3><span className={`listing-badge ${item.available ? '' : 'inactive'}`}>{item.available ? 'Sample availability' : 'Sample scheduled'}</span></div>
     <Rating rating={item.rating} reviews={item.reviews}/>
     <p className="with-icon"><Icon name="building" size={12}/>{item.provider}</p>
     <ServiceTags labels={item.features}/>
@@ -59,7 +59,8 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
 }) {
   const { reduced } = useContext(MotionSettings);
   const article = useRef<HTMLElement>(null);
-  const animated = !reduced && item.kind !== 'ambulance';
+  const animated = !reduced;
+  const emergency = item.kind === 'ambulance';
   const animateAmbulanceImage = !reduced && item.kind === 'ambulance';
   const visible = useInView(article);
   const present = useIsPresent();
@@ -70,26 +71,26 @@ export default function ListingCard({ item, onDetails, onPrimary, inCart, select
   } as const;
   const primary = action[item.kind];
   return <m.article ref={node => {
-    article.current = animated ? node : null;
+    article.current = emergency || animated ? node : null;
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;
   }} inert={!present} className={`listing-card ${item.kind}-card${selected ? ' is-selected' : ''}`}
-    layout={animated && visible ? 'position' : false}
-    transition={{ ...tween('standard'), layout: tween('layout') }}
-    initial={animated ? { opacity: 0, y: 12 } : false}
+    layout={(emergency || animated) && visible ? 'position' : false}
+    transition={{ ...tween('standard'), layout: reduced ? { duration: 0 } : tween('layout') }}
+    initial={animated ? { opacity: emergency ? .85 : 0, y: emergency ? 5 : 12 } : false}
     animate={animated ? { opacity: 1, y: 0, transition: { ...tween('standard'), delay: entranceIndex * listingStagger } } : undefined}
     exit={animated && visible ? { opacity: 0, transition: tween('micro') } : undefined}>
-    <m.div className={item.image ? 'listing-image' : 'listing-image image-placeholder'}
+    <m.div layoutId={emergency && visible && item.image ? `${item.id}-detail-photo` : undefined} className={item.image ? 'listing-image' : 'listing-image image-placeholder'}
       {...(animateAmbulanceImage ? accentEntrance : {})}
       transition={animateAmbulanceImage ? { ...tween('standard'), delay: entranceIndex * listingStagger } : undefined}>
       {item.image ? <img src={item.image} alt="" width={144} height={104}/> : <Icon name={listingIcons[item.kind]} size={30}/>}
     </m.div>
     {item.kind === 'medicine' ? <MedicineSummary item={item}/> :
       item.kind === 'pharmacy' ? <PharmacySummary item={item}/> : <>
-        <AmbulanceSummary item={item}/>
+        <AmbulanceSummary item={item} shared={emergency && visible}/>
         <div className="ambulance-fare">
-          <span className="arrival-badge"><Icon name="clock" size={12}/>{item.arrival} min</span>
-          <span><strong>{taka(item.price)}</strong><small>Est. fare</small></span>
+          <span className="arrival-badge"><Icon name="clock" size={12}/>{item.arrival} min sample</span>
+          <span><strong>{taka(item.price)}</strong><small>Sample fare</small></span>
           <span className="with-icon demo-contact"><Icon name="phone" size={13}/> Demo contact</span>
         </div>
       </>}

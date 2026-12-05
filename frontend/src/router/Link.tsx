@@ -3,11 +3,12 @@ import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
 import { useRouterStore } from './RouterProvider';
 import type { NavigationTarget } from './router.types';
 
-type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href' | 'aria-current'> & {
+type LinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href'> & {
   to: NavigationTarget;
   activeClassName?: string;
   markActive?: boolean;
   onNavigate?: () => void;
+  scroll?: boolean;
 };
 
 export function isPlainLinkClick(event: Pick<MouseEvent, 'defaultPrevented' | 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>, link: {
@@ -17,7 +18,7 @@ export function isPlainLinkClick(event: Pick<MouseEvent, 'defaultPrevented' | 'b
     (!link.target || link.target.toLowerCase() === '_self') && !link.download && new URL(link.href, link.origin).origin === link.origin;
 }
 
-export default function Link({ to, activeClassName, markActive = false, onNavigate, onClick, className, ...props }: LinkProps) {
+export default function Link({ to, activeClassName, markActive = false, onNavigate, onClick, className, scroll, 'aria-current': ariaCurrent, ...props }: LinkProps) {
   const router = useRouterStore();
   const getActive = () => (markActive || Boolean(activeClassName)) && router.getSnapshot().route.page === to.page;
   const active = useSyncExternalStore(router.subscribe, getActive, getActive);
@@ -30,9 +31,10 @@ export default function Link({ to, activeClassName, markActive = false, onNaviga
     })) return;
     event.preventDefault();
     onNavigate?.();
-    router.navigate(to);
+    if (scroll === undefined) router.navigate(to);
+    else router.navigate(to, { scroll });
   }
 
   const classes = active && activeClassName ? [className, activeClassName].filter(Boolean).join(' ') : className;
-  return <a {...props} href={router.hrefFor(to)} className={classes} aria-current={active ? 'page' : undefined} onClick={follow}/>;
+  return <a {...props} href={router.hrefFor(to)} className={classes} aria-current={ariaCurrent ?? (active ? 'page' : undefined)} onClick={follow}/>;
 }

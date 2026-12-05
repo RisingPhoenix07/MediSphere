@@ -11,14 +11,13 @@
 .blood-bag img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(6px 14px 19px #88133732); }
 .blood-cells { position: absolute; inset: 0; pointer-events: none; }
 .blood-particle { position: absolute; width: clamp(13px, 6%, 42px); aspect-ratio: 1.35; }
-.blood-particle i { display: block; width: 100%; height: 100%; border-radius: 49%; background: radial-gradient(ellipse at 48% 49%, #a52344 13%, #b53f5d 25%, #e78d9c 49%, #c45570 65%, #952542 87%); box-shadow: 0 4px 7px #88133726; animation: blood-float var(--cycle, 8s) ease-in-out infinite alternate paused; }
-.blood-scene[data-ambient-running]:not([data-paused]) .blood-particle i { animation-play-state: running; }
+.blood-floater { display: block; width: 100%; height: 100%; animation: blood-float var(--cycle, 8s) ease-in-out infinite alternate paused; }
+.blood-scene[data-ambient-running] .blood-floater { animation-play-state: running; }
 .blood-cell-1 { left: 5%; top: 31%; --cycle: 8s; --angle: -25deg; --drift: 7px; }
 .blood-cell-2 { left: 52%; top: 19%; width: 5%; --cycle: 11s; --angle: 34deg; --drift: -6px; }
 .blood-cell-3 { left: 53%; top: 53%; width: 4%; --cycle: 10s; --angle: -15deg; --drift: 5px; }
 .blood-drop-1 { left: 19%; top: 15%; width: 2%; --cycle: 7s; --angle: 20deg; --drift: -5px; }
 .blood-drop-2 { left: 7%; top: 69%; width: 2%; --cycle: 9s; --angle: -30deg; --drift: 6px; }
-:is(.blood-drop-1,.blood-drop-2) i { border-radius: 68% 32% 62% 52%; background: radial-gradient(circle at 35% 28%, #f5aab6, #b91c36 70%); }
 @keyframes blood-float {
   from { transform: translateY(0) rotate(var(--angle)); }
   to { transform: translate(var(--drift), -8px) rotate(calc(var(--angle) + 12deg)) scale(.93); }
@@ -27,16 +26,22 @@
 .blood-volunteer img { width: 100%; height: 100%; object-fit: cover; }
 .blood-groups { right: 5%; top: 6%; width: 35%; }
 .blood-groups > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
-.blood-groups span { display: grid; place-items: center; background: #fce8eb; color: #881337; border-radius: 4px; min-height: 20px; font-weight: 750; }
 .blood-discovery { right: 5%; bottom: 5%; width: 43%; }
 .blood-discovery p { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
 .blood-discovery svg { color: #b91c36; }
 .blood-showcase-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .blood-showcase-actions a:nth-child(2) { background: #881337; }
+@media (max-width: 1000px) {
+  .blood-volunteer { top: 32%; height: 20%; }
+}
 @media (max-width: 640px) {
   .blood-discovery, .blood-groups { padding: 5px; font-size: 9px; }
   .blood-discovery svg { width: 10px; height: 10px; }
-  .blood-volunteer { top: 38%; }
-  .blood-groups span { min-height: 15px; }
+  .blood-volunteer { top: 30%; height: 18%; }
 }
-@media (prefers-reduced-motion: reduce) { .blood-particle i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .blood-floater { animation: none; } }
+
+.blood-diagram { color: #9b2244; --flow-color: #a12348; }
+.blood-network text { fill: #881337; font-size: 14px; font-weight: 700; paint-order: stroke; stroke: #fff5f5; stroke-width: 2px; }
+.blood-chip-outline { fill: #fff3f5; stroke: #b9516d; stroke-dasharray: 1; }
+.blood-groups text { fill: #881337; font-size: 12px; font-weight: 750; }

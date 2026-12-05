@@ -3,7 +3,7 @@ import * as m from 'motion/react-m';
 import { HeroArtwork, HeroHeading, HeroSearch } from '../../motion/HeroMotion';
 import { useContext, useLayoutEffect, useState } from 'react';
 import { MotionSettings } from '../../motion/MotionProvider';
-import { accentEntrance, buttonPress, directoryHeroItem, directoryHeroSequence, directorySearchReveal, listingStagger, tween } from '../../motion/tokens';
+import { accentEntrance, buttonPress, directoryHeroItem, directoryHeroSequence, directorySearchReveal, listingStagger, serviceEntrance, servicePanel, tween } from '../../motion/tokens';
 import AnimatedStatNumber from './AnimatedStatNumber';
 import Icon from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
@@ -91,7 +91,9 @@ function statsFor(kind: DirectoryKind, items: Listing[], city: string): Stat[] {
 }
 
 function ListingDetails({ item, request, onClose }: { item: Listing; request: boolean; onClose: () => void }) {
-  return <Modal immediate={item.kind === 'ambulance' && request} title={item.name} onClose={onClose}>
+  const { reduced } = useContext(MotionSettings);
+  const shared = item.kind === 'ambulance' && !request;
+  return <Modal titleLayoutId={shared ? `${item.id}-detail-title` : undefined} immediate={item.kind === 'ambulance' && request} title={item.name} onClose={onClose}>
     <p className="demo-note">{request ? 'This is a sample listing. Ambulance booking and dispatch are unavailable here.' : 'Sample listing for the MediSphere prototype.'}</p>
     {item.kind === 'medicine' && <>
       <p>{item.generic} · {item.strength} · {item.category}</p>
@@ -100,9 +102,12 @@ function ListingDetails({ item, request, onClose }: { item: Listing; request: bo
     </>}
     {item.kind === 'pharmacy' && <PharmacyDetails item={item}/>}
     {item.kind === 'ambulance' && <>
-      <p>{item.provider} · {item.area}, Dhaka</p>
-      <p>{item.arrival} min estimated arrival · {taka(item.price)} estimated fare</p>
-      <p>{item.features.join(' · ')}</p>
+      {item.image && !request && <m.div className="ambulance-detail-image" layoutId={shared ? `${item.id}-detail-photo` : undefined}>
+        <img src={item.image} alt="" width={288} height={208}/>
+      </m.div>}
+      <m.div {...(shared && !reduced ? servicePanel : {})}><p>{item.provider} · {item.area}, Dhaka</p>
+      <p>{item.arrival} min sample arrival estimate · {taka(item.price)} sample fare</p>
+      <p>{item.features.join(' · ')}</p></m.div>
     </>}
     <div className="modal-footer"><button type="button" className="button secondary" onClick={onClose}>Close</button></div>
   </Modal>;
@@ -220,8 +225,8 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
         <m.div className="directory-hero-copy" variants={directoryMotion ? directoryHeroSequence : undefined}
           initial={directoryMotion ? 'hidden' : false} animate={directoryMotion ? 'visible' : undefined}>
           <m.p className="eyebrow" variants={directoryMotion ? directoryHeroItem : undefined}>{content.label}<span/></m.p>
-          <HeroHeading id="directory-title" immediate={kind === "ambulance"} variants={directoryMotion ? directoryHeroItem : undefined}>{content.heading}</HeroHeading>
-          <m.p className="directory-description" variants={directoryMotion ? directoryHeroItem : undefined}>{content.description(city)}</m.p>
+          <HeroHeading id="directory-title" immediate={kind === "ambulance"} {...(kind === "ambulance" && !reduced ? serviceEntrance : {})} variants={directoryMotion ? directoryHeroItem : undefined}>{content.heading}</HeroHeading>
+          <m.p className="directory-description" {...(kind === "ambulance" && !reduced ? serviceEntrance : {})} variants={directoryMotion ? directoryHeroItem : undefined}>{content.description(city)}</m.p>
           <HeroSearch immediate={kind === "ambulance"} className="directory-search search-form" role="search"
             variants={kind === 'pharmacy' && directoryMotion ? directorySearchReveal : undefined} onSubmit={event => {
             event.preventDefault();
@@ -237,7 +242,7 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
               value={draft} onValueChange={setDraft} maxLength={100}/> :
               <input id="directory-search" type="search" placeholder={content.placeholder}
                 value={draft} onChange={event => setDraft(event.target.value)} maxLength={100}/>}
-            <m.button type="submit" className="button primary" whileTap={directoryMotion ? buttonPress : undefined}>{kind === 'ambulance' ? 'Find Ambulance' : 'Search'}</m.button>
+            <m.button type="submit" className="button primary" whileTap={!reduced ? buttonPress : undefined}>{kind === 'ambulance' ? 'Find Ambulance' : 'Search'}</m.button>
           </HeroSearch>
           {kind === 'ambulance' && <ul className="ambulance-benefits">
             {ambulanceBenefits.map((benefit, index) => <li key={benefit.title}>
@@ -300,14 +305,14 @@ export default function DirectoryPage({ kind, city, area, routeQuery, availabili
               </div>
             </div>
             <div className={`listing-grid${listView ? ' list-view' : ''}`} aria-hidden={currentResults.length === 0 || undefined}>
-              {kind === 'ambulance' ? cards : <AnimatePresence mode="popLayout">{cards}</AnimatePresence>}
+              <AnimatePresence mode="popLayout">{cards}</AnimatePresence>
             </div>
-            {currentResults.length === 0 && <div className="directory-empty">
+            {currentResults.length === 0 && <m.div className="directory-empty" {...(kind === "ambulance" && !reduced ? servicePanel : {})}>
               <Icon name="search" size={28}/>
               <h3>{city !== 'Dhaka' ? `Sample listings are unavailable in ${city}` : 'No matching results'}</h3>
               <p>{city !== 'Dhaka' ? 'Select Dhaka to explore the sample directory.' : 'Try a different search or clear your filters.'}</p>
               {city === 'Dhaka' && <button type="button" className="button secondary" onClick={() => clearFilters(true)}>Reset search</button>}
-            </div>}
+            </m.div>}
           </section>
           {kind !== 'medicine' && city === 'Dhaka' && <DirectoryMap kind={kind} selected={selectedListing}/>}
         </div>

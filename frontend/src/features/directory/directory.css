@@ -304,3 +304,11 @@
 .map-selection { display: grid; gap: 3px; animation: map-caption-enter var(--motion-micro); }
 @keyframes marker-select { from { scale: .85; } }
 @keyframes map-caption-enter { from { opacity: .6; transform: translateY(4px); } }
+
+.ambulance-detail-image { max-width: 288px; border-radius: 9px; overflow: hidden; }
+.ambulance-detail-image img { display: block; width: 100%; height: auto; }
+.ambulance-motion-marker > svg { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); pointer-events: none; }
+.directory-ambulance .filter-options label { transition: color var(--motion-micro); }
+.directory-ambulance .filter-options label:has(:checked) { color: var(--primary); font-weight: 700; }
+.directory-ambulance .filter-options input:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.ambulance-motion-marker { animation: none; }

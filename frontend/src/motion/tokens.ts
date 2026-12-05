@@ -37,3 +37,16 @@ export const accentEntrance = {
   initial: { opacity: .7, y: 4 },
   animate: { opacity: 1, y: 0 },
 };
+
+export const serviceEntrance = {
+  initial: { opacity: .8, y: 6 },
+  animate: { opacity: 1, y: 0 },
+  transition: tween('shared'),
+};
+
+export const servicePanel = {
+  initial: { opacity: .8, y: 5 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -3 },
+  transition: tween('micro'),
+};

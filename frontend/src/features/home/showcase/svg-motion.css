@@ -1,0 +1,26 @@
+.motion-stroke { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.motion-flow { fill: var(--flow-color, var(--scene-accent)); }
+.motion-flow > g { animation: flow-breathe 4s ease-in-out infinite alternate paused; }
+.motion-node { fill: var(--flow-color, var(--scene-accent)); }
+.motion-node-base { fill: white; stroke: currentColor; stroke-width: 1; }
+.motion-ring { fill: none; stroke: currentColor; transform-origin: 0 0; opacity: 0; animation: motion-ring 4.6s ease-out infinite paused; }
+[data-ambient-running] :is(.motion-flow > g,.motion-ring,.scene-ecg) { animation-play-state: running; }
+@keyframes motion-ring {
+  0% { opacity: .48; transform: scale(.8); }
+  85%, 100% { opacity: 0; transform: scale(2.05); }
+}
+@keyframes flow-breathe { from { opacity: .35; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) {
+  .motion-flow, .motion-ring { display: none; }
+}
+.ambulance-scene { position: absolute; inset: 0; --flow-color: #245d92; }
+.ambulance-scene .motion-node { color: #245d92; }
+.ambulance-route-bed, .scene-ecg { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ambulance-route-bed { stroke: #7f9aab35; stroke-width: 4; }
+.ambulance-scene .ambulance-active-route { stroke: #245d92; stroke-width: 2; }
+.scene-ecg { stroke: #9c4d62; opacity: .25; animation: flow-breathe 5s ease-in-out infinite alternate paused; }
+.ambulance-scene .provider-label { top: auto; bottom: 45.4%; right: 4%; }
+.ambulance-scene .pickup-label { top: auto; bottom: 28%; left: 4%; }
+.ambulance-scene .hospital-label { top: auto; bottom: 61%; left: 4%; }
+.ambulance-scene .distance-label { top: auto; bottom: 11%; left: 4%; }
+.ambulance-scene .category-label { top: auto; bottom: 22.6%; right: 4%; }

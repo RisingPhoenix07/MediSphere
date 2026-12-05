@@ -36,16 +36,31 @@ export const pharmacy: Timeline = {
 export const ambulance: Timeline = {
   index: appear(0, .08),
   description: [0, 1, { opacity: 1 }, { opacity: 1 }],
-  vehicle: appear(.06, .46, 'translateX(19%) scale(.88)'),
-  'ambulance-map': appear(.24, .47, 'translateY(-5%) scale(1.04)'),
-  'pickup-pin': appear(.45, .53, 'scale(.55)'),
-  'pickup-line': draw(.48, .58),
-  'pickup-label': appear(.52, .63),
-  'provider-pin': appear(.55, .65, 'scale(.58)'),
-  'provider-line': draw(.59, .7),
-  'provider-label': appear(.64, .75),
-  'ambulance-route': draw(.7, .89),
-  'ambulance-access': appear(.78, .94),
+  vehicle: [.04, .59,
+    { opacity: 0, transform: 'translateX(14%) scale(.91)' },
+    { offset: .32, opacity: 1, transform: 'translateX(7%) scale(.965)' },
+    { opacity: 1, transform: 'none' },
+  ],
+  'ambulance-map': appear(.12, .34, 'translateY(-3%) scale(1.02)'),
+  'provider-pin': appear(.27, .34, 'scale(.72)'),
+  'provider-line': draw(.34, .41),
+  'provider-label': appear(.41, .46),
+  'ambulance-route': draw(.35, .61),
+  'ambulance-flow': appear(.61, .68, 'none'),
+  'pickup-pin': appear(.61, .65, 'scale(.7)'),
+  'pickup-line': draw(.65, .69),
+  'pickup-label': appear(.69, .73),
+  'hospital-pin': appear(.63, .67, 'scale(.7)'),
+  'hospital-line': draw(.67, .71),
+  'hospital-label': appear(.71, .75),
+  'distance-pin': appear(.72, .75, 'scale(.68)'),
+  'distance-line': draw(.75, .79),
+  'distance-label': appear(.79, .83),
+  'category-pin': appear(.77, .80, 'scale(.68)'),
+  'category-line': draw(.80, .84),
+  'category-label': appear(.84, .88),
+  'ambulance-ecg': appear(.73, .86, 'none'),
+  'ambulance-access': appear(.86, .97),
 };
 
 export const prescription: Timeline = {
@@ -69,18 +84,37 @@ export const prescription: Timeline = {
 };
 
 export const bloodDonation: Timeline = {
-  'blood-bag': appear(.15, .35, 'translateY(9%) rotate(-7deg) scale(.91)'),
+  'blood-bag': appear(.07, .31, 'translateY(9%) rotate(-7deg) scale(.91)'),
   'cell-1': appear(.31, .42, 'translateY(12px) scale(.8)'),
   'cell-2': appear(.36, .47, 'translateX(9px) scale(.71)'),
   'cell-3': appear(.4, .49, 'translateY(7px) scale(.76)'),
   'drop-1': appear(.35, .45, 'translateY(-9px)'),
   'drop-2': appear(.41, .5, 'translateY(11px)'),
+  'blood-source': appear(.24, .31, 'none'),
+  'blood-line-groups': draw(.27, .48),
+  'blood-line-discovery': draw(.37, .64),
+  'blood-line-network': draw(.45, .62),
+  'blood-flow-groups': appear(.48, .54, 'none'),
+  'blood-flow-discovery': appear(.64, .7, 'none'),
+  'blood-flow-network': appear(.62, .67, 'none'),
+  'blood-group-node': appear(.48, .54, 'none'),
+  'blood-discovery-node': appear(.64, .7, 'none'),
   'blood-group-title': appear(.48, .54),
-  ...Object.fromEntries(Array.from({ length: 8 }, (_, index) => [
-    `blood-group-${index}`, appear(.50 + index * .02, .55 + index * .02, 'scale(.88)'),
-  ])),
-  'blood-line-groups': draw(.53, .69),
-  'blood-line-discovery': draw(.68, .8),
+  ...Object.fromEntries(Array.from({ length: 8 }, (_, index): [string, Timeline[string]][] => {
+    const at = .51 + index * .025;
+    return [
+      [`blood-group-${index}`, appear(at, at + .05, 'scale(.88)')],
+      [`blood-chip-${index}`, draw(at, at + .05)],
+      [`blood-type-${index}`, appear(at + .04, at + .075, 'none')],
+    ];
+  }).flat()),
+  ...Object.fromEntries(Array.from({ length: 5 }, (_, index): [string, Timeline[string]][] => {
+    const at = .62 + (4 - index) * .052;
+    return [
+      [`blood-net-line-${index}`, draw(at, at + .046)],
+      [`blood-net-node-${index}`, appear(at + .046, at + .078, 'none')],
+    ];
+  }).flat()),
   'blood-photo': [.68, .84, { opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translateX(7px)' },
     { opacity: 1, clipPath: 'inset(0 0 0 0)', transform: 'none' }],
   'blood-discovery': appear(.72, .85),

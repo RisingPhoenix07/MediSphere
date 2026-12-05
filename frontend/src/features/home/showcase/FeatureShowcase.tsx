@@ -78,7 +78,7 @@ function FeatureChapter({ feature, index, onPrescription, paused }: {
   onPrescription: () => void;
   paused: boolean;
 }) {
-  const section = useShowcaseMotion(feature.timeline, feature.id === 'blood');
+  const section = useShowcaseMotion(feature.timeline, feature.id === 'blood' || feature.id === 'ambulance');
   const { id, category, headline, description, cta, note, Scene } = feature;
   const titleId = `showcase-${id}-title`;
   const action = <>{cta}<span data-beat="cta-arrow" aria-hidden="true"><Icon name="arrow" size={18}/></span></>;

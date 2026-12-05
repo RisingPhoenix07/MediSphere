@@ -1,0 +1,9 @@
+.service-workflow { display: grid; grid-template-columns: minmax(0,1fr) minmax(100px, 210px); align-items: center; gap: 10px; border: 1px solid #e9d5d9; border-radius: 10px; padding: 8px 12px; color: #853047; background: #fff8f9; }
+.workflow-blood { margin-block: 14px 0; }
+.workflow-ambulance { margin: 0 12px 10px; }
+.service-workflow-label { font-weight: 700; font-size: .76rem; }
+.service-workflow p { font-size: .78rem; }
+.service-workflow button { min-height: 28px; display: block; color: inherit; text-decoration: underline; font-size: .74rem; }
+.service-workflow svg { width: 100%; overflow: visible; fill: currentColor; }
+.service-workflow svg path { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
+@media(max-width: 480px) { .service-workflow { grid-template-columns: minmax(0,1fr) 95px; } }

@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { lazy, Suspense, useContext, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { MotionSettings } from '../../motion/MotionProvider';
+import { servicePanel } from '../../motion/tokens';
 import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
 import pharmacyMap from '../../assets/directory/pharmacy-map.webp';
 import ambulanceMap from '../../assets/directory/ambulance-map.webp';
 import type { Ambulance, Pharmacy } from './directory.data';
+
+const ServiceWorkflow = lazy(() => import('../../motion/ServiceWorkflow'));
 
 const pharmacyMarkers: Record<string, [number, number]> = {
   'pharmacy-0': [13, 43],
@@ -26,6 +32,7 @@ const ambulanceMarkers: Record<string, [number, number]> = {
 };
 
 export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'ambulance'; selected: Pharmacy | Ambulance | null }) {
+  const { reduced } = useContext(MotionSettings);
   const [zoom, setZoom] = useState(1);
   const [expanded, setExpanded] = useState(false);
   const pharmacy = kind === 'pharmacy';
@@ -40,7 +47,17 @@ export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'a
         transformOrigin: marker ? `${marker[0]}% ${marker[1]}%` : 'center',
       }}>
         <img src={pharmacy ? pharmacyMap : ambulanceMap} alt={pharmacy ? 'Illustrative map of pharmacy locations in Dhaka' : 'Illustrative map of ambulance locations in Dhaka'}/>
-        {marker && <span key={selected?.id} className="map-marker" style={{ left: `${marker[0]}%`, top: `${marker[1]}%` }}><span className="map-marker-icon"><Icon name={pharmacy ? "store" : "ambulance"} size={17}/></span></span>}
+        {marker && pharmacy && <span key={selected?.id} className="map-marker" style={{ left: `${marker[0]}%`, top: `${marker[1]}%` }}><span className="map-marker-icon"><Icon name={pharmacy ? "store" : "ambulance"} size={17}/></span></span>}
+        {!pharmacy && <AnimatePresence initial={false}>
+          {marker && <m.span key={selected?.id} className="map-marker ambulance-motion-marker"
+            style={{ left: `${marker[0]}%`, top: `${marker[1]}%` }} transformTemplate={(_, transform) => `translate(-50%, -50%) ${transform === 'none' ? '' : transform}`}
+            {...(!reduced ? servicePanel : {})}>
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <m.circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" strokeWidth="1.5"
+                initial={false} whileInView={reduced ? undefined : { pathLength: [0, 1], opacity: [.3, 1] }}/>
+            </svg><span className="map-marker-icon"><Icon name="ambulance" size={17}/></span>
+          </m.span>}
+        </AnimatePresence>}
       </div>
       <div className="map-zoom">
         <button aria-label="Zoom in" type="button" disabled={zoom >= 2} onClick={() => setZoom(Math.min(zoom + .25, 2))}><Icon name="plus" size={16}/></button>
@@ -63,6 +80,7 @@ export default function DirectoryMap({ kind, selected }: { kind: 'pharmacy' | 'a
     </div>
     {map()}
     {caption(true)}
+    {!pharmacy && <Suspense fallback={null}><ServiceWorkflow/></Suspense>}
     {expanded && <Modal immediate={!pharmacy} title={title} onClose={() => setExpanded(false)}>{map()}{caption()}</Modal>}
   </section>;
 }

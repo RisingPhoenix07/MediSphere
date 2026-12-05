@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import { useContext, useId, useState } from 'react';
+import { AnimatePresence, LayoutGroup } from 'motion/react';
+import * as m from 'motion/react-m';
+import Modal from '../../components/Modal';
+import { MotionSettings } from '../../motion/MotionProvider';
+import ServiceWorkflow from '../../motion/ServiceWorkflow';
+import { buttonPress, serviceEntrance, servicePanel, tween } from '../../motion/tokens';
 import type { FormEvent } from 'react';
 import Icon from '../../components/Icon';
 import Link from '../../router/Link';
@@ -22,10 +28,19 @@ function readForm(event: FormEvent<HTMLFormElement>) {
 const value = (data: FormData, key: string) => String(data.get(key) ?? '').trim();
 
 function Group({ initial = '' }: { initial?: string }) {
-  return <label>Blood group<select name="group" defaultValue={initial} required>
-    <option value="" disabled>Select a blood group</option>
-    {bloodGroups.map(group => <option key={group}>{group}</option>)}
-  </select></label>;
+  const uid = useId();
+  const { reduced } = useContext(MotionSettings);
+  const [group, setGroup] = useState(initial);
+  return <LayoutGroup id={uid}>
+    <fieldset className="blood-group-field blood-wide">
+      <legend>Blood group</legend>
+      <div>{bloodGroups.map(type => <m.label key={type} className="blood-group-choice" whileTap={reduced ? undefined : buttonPress}>
+        <input type="radio" name="group" value={type} required checked={type === group} onChange={() => setGroup(type)}/>
+        {type === group && <m.i className="blood-choice-indicator" layoutId="group" transition={reduced ? { duration: 0 } : tween('layout')} aria-hidden="true"/>}
+        <b>{type}</b>
+      </m.label>)}</div>
+    </fieldset>
+  </LayoutGroup>;
 }
 
 function CitySelect({ initial }: { initial: string }) {
@@ -33,6 +48,9 @@ function CitySelect({ initial }: { initial: string }) {
 }
 
 export default function BloodDonationPage({ city, view }: { city: City; view: BloodView }) {
+  const { reduced } = useContext(MotionSettings);
+  const [requestRevision, setRequestRevision] = useState(0);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [profile, setProfile] = useState<Profile>();
   const [history, setHistory] = useState<string[]>([]);
   const [search, setSearch] = useState<Search>();
@@ -60,14 +78,15 @@ export default function BloodDonationPage({ city, view }: { city: City; view: Bl
       facility: value(data, 'facility'), needed: value(data, 'needed'), urgent: data.has('urgent'), units: value(data, 'units'),
       note: value(data, 'note'), contact: value(data, 'contact'), status: 'active' }]);
     form.reset();
+    setRequestRevision(revision => revision + 1);
     setNotice('Example request added to this preview.');
   }
 
   return <div className="blood-page">
     <header className="blood-page-intro"><div className="container">
       <span className="blood-page-label"><Icon name="drop" size={20}/> Donation network</span>
-      <h1>Blood Donation</h1>
-      <p>Explore how donor discovery and hospital-coordinated blood requests can work.</p>
+      <m.h1 {...(!reduced ? serviceEntrance : {})}>Blood Donation</m.h1>
+      <m.p {...(!reduced ? serviceEntrance : {})} transition={{ ...tween('standard'), delay: reduced ? 0 : .065 }}>Explore how donor discovery and hospital-coordinated blood requests can work.</m.p>
     </div></header>
     <div className="container blood-body">
       <aside className="blood-safety" aria-label="Important information">
@@ -75,14 +94,17 @@ export default function BloodDonationPage({ city, view }: { city: City; view: Bl
         <p>Only healthcare professionals and blood banks can confirm eligibility, compatibility, and transfusion safety.</p>
         <Link to={{ page: 'ambulance' }}>View ambulance services</Link>
       </aside>
-      <nav className="blood-tabs" aria-label="Blood donation tools">
-        {sections.map(([id, label]) => <Link key={id} to={{ page: 'blood', payload: { view: id } }}
-          className={view === id ? 'blood-active' : undefined} aria-label={label} onNavigate={() => setNotice('')}>{label}</Link>)}
-      </nav>
+      <LayoutGroup id="blood-tools"><nav className="blood-tabs" aria-label="Blood donation tools">
+        {sections.map(([id, label]) => <Link key={id} to={{ page: 'blood', payload: { view: id } }} scroll={false}
+          className={view === id ? 'blood-active' : undefined} aria-current={view === id ? 'page' : undefined} onNavigate={() => { setNotice(''); setProfileOpen(false); }}>
+          {view === id && <m.i className="blood-tab-indicator" layoutId="tab" transition={reduced ? { duration: 0 } : tween('layout')} aria-hidden="true"/>}<span>{label}</span></Link>)}
+      </nav></LayoutGroup>
       <p className="blood-preview-note"><strong>Frontend preview.</strong> Use fictional details only. Entries stay in this page’s memory and clear when you leave. No account, live donors, or submissions are connected.</p>
-      <section className="blood-panel" aria-labelledby="blood-panel-title" key={view}>
-        <h2 id="blood-panel-title">{sections.find(([id]) => id === view)?.[1]}</h2>
-        {view === 'find' && <>
+      {sections.map(([id, title]) => <m.section className="blood-panel" aria-labelledby={`blood-panel-${id}`} key={id}
+        hidden={id !== view} initial={false} animate={reduced || id === view ? servicePanel.animate : servicePanel.initial}
+        transition={tween('micro')} style={reduced ? { opacity: 1, transform: 'none' } : undefined}>
+        <h2 id={`blood-panel-${id}`}>{title}</h2>
+        {id === 'find' && <>
           <form className="blood-form" key={city} onSubmit={event => {
             const data = readForm(event);
             setSearch({ group: value(data, 'group'), city: value(data, 'city'), area: value(data, 'area'), available: data.has('available') });
@@ -92,11 +114,20 @@ export default function BloodDonationPage({ city, view }: { city: City; view: Bl
             <label className="blood-check"><input name="available" type="checkbox" defaultChecked={search?.available ?? true}/> Available in the preview</label>
             <button className="button blood-primary" type="submit">Search preview</button>
           </form>
-          {search && <p role="status" className="blood-result">{matches
-            ? <>Matching preview profile: <strong>{profile?.name}</strong> · {profile?.group} · {profile?.city}{profile?.area && `, ${profile.area}`}</>
-            : 'No matching preview profile. Live donor discovery is not connected.'}</p>}
+          <div role="status" aria-live="polite">{search && (matches ? '1 matching preview profile.' : 'No matching preview profile. Live donor discovery is not connected.')}</div>
+          <AnimatePresence initial={false}>
+            {matches && profile && <m.article key="consenting-profile" className="blood-result" layout
+              {...(!reduced ? servicePanel : {})}>
+              <h3>{profile.name}</h3><p>{profile.group} · {profile.city}{profile.area && `, ${profile.area}`}</p>
+              <button className="button secondary" type="button" onClick={() => setProfileOpen(true)}>View preview profile</button>
+            </m.article>}
+          </AnimatePresence>
+          {view === 'find' && profileOpen && matches && profile && <Modal title={profile.name} onClose={() => setProfileOpen(false)}>
+            <p>{profile.group} · {profile.city}{profile.area && `, ${profile.area}`}</p>
+            <p>This fictional profile contains only the details shared in preview search. Contact is unavailable here.</p>
+          </Modal>}
         </>}
-        {view === 'donor' && <>
+        {id === 'donor' && <>
           <form className="blood-form" key={JSON.stringify(saved)} onSubmit={saveProfile}>
             <label>Fictional display name<input name="name" required maxLength={60} defaultValue={saved.name}/></label>
             <Group initial={saved.group}/><CitySelect initial={saved.city}/>
@@ -125,9 +156,9 @@ export default function BloodDonationPage({ city, view }: { city: City; view: Bl
             {!requests.some(r => r.group === profile.group && r.city === profile.city && r.status === 'active' && r.needed >= today()) && <p>No matching example requests.</p>}
           </div>}
         </>}
-        {view === 'request' && <>
+        {id === 'request' && <>
           <form className="blood-form" onSubmit={addRequest}>
-            <Group/><CitySelect initial={city}/>
+            <Group key={requestRevision}/><CitySelect initial={city}/>
             <label>Example hospital or facility<input name="facility" required maxLength={120}/></label>
             <label>Required date<input name="needed" type="date" required min={today()}/></label>
             <label>Requested units <span>(optional)</span><input name="units" type="number" min="1" max="50"/></label>
@@ -140,7 +171,7 @@ export default function BloodDonationPage({ city, view }: { city: City; view: Bl
             <h3>Example requests</h3>
             {requests.map(r => {
               const status = r.status === 'active' && r.needed < today() ? 'expired' : r.status;
-              return <article className="blood-entry" key={r.id}>
+              return <m.article className="blood-entry" key={r.id} layout {...(!reduced ? serviceEntrance : {})}>
                 <h4>{r.facility}</h4>
                 <p>{r.group} · {r.city} · {r.needed}{r.units && ` · ${r.units} units`}{r.urgent && ' · Urgent example'}</p>
                 <p>Unverified example · <strong>{status}</strong></p>
@@ -153,13 +184,16 @@ export default function BloodDonationPage({ city, view }: { city: City; view: Bl
                     setReported(ids => [...ids, r.id]); setNotice('Report marked in this preview. No report was sent.');
                   }}>{reported.includes(r.id) ? 'Marked in preview' : 'Report example'}</button>
                 </div>
-              </article>;
+              </m.article>;
             })}
           </div>}
         </>}
-        {view === 'centers' && <p>No verified donation center directory is connected for {city}. Contact a hospital or licensed blood bank directly for current details.</p>}
-        <p className="blood-status" role="status">{notice}</p>
-      </section>
+        {id === 'centers' && <p>No verified donation center directory is connected for {city}. Contact a hospital or licensed blood bank directly for current details.</p>}
+        {id === view && <p className="blood-status" role="status">
+          <AnimatePresence initial={false}>{notice && <m.span key={notice} {...(!reduced ? servicePanel : {})}>{notice}</m.span>}</AnimatePresence>
+        </p>}
+      </m.section>)}
+      <ServiceWorkflow blood/>
     </div>
   </div>;
 }

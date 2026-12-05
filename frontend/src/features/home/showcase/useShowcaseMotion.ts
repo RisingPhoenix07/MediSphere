@@ -29,7 +29,7 @@ const shared: Timeline = {
   'stage-exit': [.955, 1, { opacity: 1 }, { opacity: .83 }],
 };
 
-export function useShowcaseMotion(timeline: Timeline, blood = false) {
+export function useShowcaseMotion(timeline: Timeline, gsapScrub = false) {
   const section = useRef<HTMLElement>(null);
   const { reduced } = useContext(MotionSettings);
 
@@ -77,12 +77,12 @@ export function useShowcaseMotion(timeline: Timeline, blood = false) {
       });
 
       let disposed = false;
-      const observe = blood ? inView(target, () => {
-        void import('./blood-scroll').then(({ bindBloodScroll }) => {
+      const observe = gsapScrub ? inView(target, () => {
+        void import('./scrub-scroll').then(({ bindShowcaseScroll }) => {
           if (disposed) return;
-          const stopBloodScroll = bindBloodScroll(trigger, pinned, update);
+          const stopScrub = bindShowcaseScroll(trigger, pinned, update);
           unsubscribe();
-          unsubscribe = stopBloodScroll;
+          unsubscribe = stopScrub;
         }).catch(() => { /* The existing Motion schedule remains the fallback. */ });
       }, { margin: '75% 0px' }) : undefined;
 
@@ -101,7 +101,7 @@ export function useShowcaseMotion(timeline: Timeline, blood = false) {
       media.removeEventListener('change', setup);
       stop();
     };
-  }, [reduced, timeline, blood]);
+  }, [reduced, timeline, gsapScrub]);
 
   return section;
 }

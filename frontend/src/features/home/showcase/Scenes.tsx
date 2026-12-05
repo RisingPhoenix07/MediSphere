@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import { MotionNode, PathFlow, Stroke, useSceneAmbient } from './SvgMotion';
 import type { ReactNode } from 'react';
 import Icon from '../../../components/Icon';
 import carton from '../../../assets/showcase/medicine-carton.webp';
@@ -90,23 +92,41 @@ export function PharmacyScene() {
   </>;
 }
 
-export function AmbulanceScene() {
-  return <>
+const ambulanceRoute = 'M486 316H451Q437 316 428 328L402 359Q396 366 383 366H280Q266 366 258 355L231 322Q224 313 212 313H142';
+
+export function AmbulanceScene({ paused }: { paused: boolean }) {
+  const scene = useSceneAmbient(paused);
+  const route = useId();
+
+  return <div ref={scene} className="ambulance-scene">
     <div className="showcase-ambulance-map" data-beat="ambulance-map" aria-hidden="true"><Diagram><MapPlan/></Diagram></div>
     <img className="ambulance-vehicle" data-beat="vehicle" src={vehicle} width="1000" height="667" loading="lazy" decoding="async" alt="Illustrative white ambulance with a red stripe"/>
-    <Diagram>
-      <Line beat="ambulance-route" route d="M142 323 188 319 213 354 295 368 328 419 455 419 486 360"/>
-      <Line beat="pickup-line" d="M142 323 108 359H50"/>
-      <Line beat="provider-line" d="M486 360 529 333h38"/>
-      <Dot beat="pickup-pin" x={142} y={323} kind="location"/>
-      <Dot beat="provider-pin" x={486} y={360} kind="pin"/>
-    </Diagram>
-    <Panel className="pickup-label scene-label" beat="pickup-label"><strong>Pickup area</strong><small>Example location</small></Panel>
-    <Panel className="provider-label scene-label" beat="provider-label"><strong>Provider location</strong><small>Example listing</small></Panel>
+    <svg className="scene-diagram" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true" data-flow-diagram="">
+      <path className="ambulance-route-bed" d={ambulanceRoute}/>
+      <Stroke id={route} beat="ambulance-route" className="ambulance-active-route" d={ambulanceRoute}/>
+      <PathFlow path={route} beat="ambulance-flow" duration={6.4} offset={1.5} arrow/>
+      <PathFlow path={route} beat="ambulance-flow" duration={6.4} offset={4.7} arrow/>
+      <Stroke beat="provider-line" d="M486 316 515 273H563"/>
+      <Stroke beat="pickup-line" d="M142 313 112 360H37"/>
+      <Stroke beat="hospital-line" d="M74 228 60 195H29"/>
+      <Stroke beat="distance-line" d="M278 366 252 445H34"/>
+      <Stroke beat="category-line" d="M428 328 464 387H567"/>
+      <MotionNode x={486} y={316} beat="provider-pin" ring><path d="M0-5a4 4 0 0 0-4 4C-4 2 0 5 0 5S4 2 4-1a4 4 0 0 0-4-4Z"/></MotionNode>
+      <MotionNode x={142} y={313} beat="pickup-pin" ring><circle r="4"/></MotionNode>
+      <MotionNode x={74} y={228} beat="hospital-pin"><path d="M-2-5h4v3h3v4H2v3h-4V2h-3v-4h3Z"/></MotionNode>
+      <MotionNode x={278} y={366} beat="distance-pin" ring/>
+      <MotionNode x={428} y={328} beat="category-pin" ring/>
+      <g data-beat="ambulance-ecg"><path className="scene-ecg" d="M31 472h19l5-3 5 3h13l6-12 5 22 6-10h28"/></g>
+    </svg>
+    <Panel className="pickup-label scene-label" beat="pickup-label"><strong>Pickup location</strong><small>Example area</small></Panel>
+    <Panel className="provider-label scene-label" beat="provider-label"><strong>Nearby ambulance services</strong><small>Example provider</small></Panel>
+    <Panel className="hospital-label scene-label" beat="hospital-label"><strong>Healthcare facility</strong></Panel>
+    <Panel className="distance-label scene-label" beat="distance-label"><strong>Illustrative route</strong><small>Distance unavailable</small></Panel>
+    <Panel className="category-label scene-label" beat="category-label"><strong>Service categories</strong><small>Confirm with provider</small></Panel>
     <Panel className="ambulance-access" beat="ambulance-access">
-      <Icon name="phone" size={18}/><span><strong>Contact a provider</strong><small>Confirm coverage and service directly</small></span>
+      <Icon name="phone" size={18}/><span><strong>Contact a provider</strong><small>Confirm coverage directly</small></span>
     </Panel>
-  </>;
+  </div>;
 }
 
 function SampleDocument({ scan = false }: { scan?: boolean }) {
