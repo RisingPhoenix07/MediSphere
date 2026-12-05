@@ -15,6 +15,7 @@ type HeroProps = {
   query: string;
   onQueryChange: (value: string) => void;
   onSearch: (value: string) => void;
+  onPrescription?: () => void;
   staticBasePath?: string;
   ambientPaused?: boolean;
   onToggleAmbient?: () => void;
@@ -24,13 +25,21 @@ function Line({ children }: { children: ReactNode }) {
   return <span className="hero-line">{children}</span>;
 }
 
-export default function Hero({ query, onQueryChange, onSearch, staticBasePath, ambientPaused = false, onToggleAmbient }: HeroProps) {
+function SearchActionLabels() {
+  return <>
+    <span className="hero-action-label hero-upload-mode" aria-hidden="true"><Icon name="upload" size={17}/> <span>Upload prescription</span></span>
+    <span className="hero-action-label hero-search-mode" aria-hidden="true"><Icon name="search" size={17}/> <span>Search medicine</span></span>
+  </>;
+}
+
+export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath, ambientPaused = false, onToggleAmbient }: HeroProps) {
   const staticView = staticBasePath !== undefined;
+  const searchMode = staticView || query.trim().length > 0;
   const root = useRef<HTMLElement>(null);
   const present = useIsPresent();
   const { reduced } = useContext(MotionSettings);
   const motionAction = ambientPaused ? 'Resume background motion' : 'Pause background motion';
-  const inputPlaceholder = 'Search for a medicine (e.g. Paracetamol 500mg)';
+  const inputPlaceholder = 'Type to search for a medicine or upload prescription';
 
   useLayoutEffect(() => {
     const main = root.current?.closest('main');
@@ -91,15 +100,25 @@ export default function Hero({ query, onQueryChange, onSearch, staticBasePath, a
             <Line>Services — <span className="hero-title-accent">All in One Place.</span></Line>
           </HeroHeading>
           <p className="hero-description">Search medicines, compare prices, locate nearby pharmacies, or find ambulance services when you need them.</p>
-          <div className="hero-search-layer">
+          <div className="hero-search-layer" data-mode={searchMode ? 'search' : 'upload'} data-paused={ambientPaused || undefined}>
             {staticView ? <div className="search-form">
-              <Icon name="search" size={25}/><input aria-label="Search for a medicine" placeholder={inputPlaceholder} disabled/>
-              <a className="button primary" href={staticBasePath + routeHref({ page: 'medicines' }) + '/'}>Search</a>
-            </div> : <HeroSearch className="search-form" role="search" onSubmit={search}>
               <span className="hero-search-icon"><Icon name="search" size={25}/></span>
+              <input aria-label="Search for a medicine" placeholder={inputPlaceholder} disabled/>
+              <a className="button hero-search-action" aria-label="Search medicine" href={staticBasePath + routeHref({ page: 'medicines' }) + '/'}>
+                <SearchActionLabels/>
+              </a>
+            </div> : <HeroSearch className="search-form" role="search" onSubmit={search}>
+              <span className="hero-search-icon" aria-hidden="true">
+                <span className="hero-upload-mode"><Icon name="prescription-scan" size={25}/></span>
+                <span className="hero-search-mode"><Icon name="search" size={25}/></span>
+              </span>
               <label htmlFor="medicine-search" className="sr-only">Search for a medicine</label>
               <MedicineSearchInput id="medicine-search" placeholder={inputPlaceholder} value={query} onValueChange={onQueryChange} required maxLength={100}/>
-              <button className="button primary" type="submit">Search</button>
+              <button className="button hero-search-action" type={searchMode ? 'submit' : 'button'}
+                aria-label={searchMode ? 'Search medicine' : 'Upload prescription'}
+                aria-haspopup={searchMode ? undefined : 'dialog'} onClick={searchMode ? undefined : onPrescription}>
+                <SearchActionLabels/>
+              </button>
             </HeroSearch>}
           </div>
           <div className="hero-shortcut-space" aria-hidden="true"/>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-export type IconName = 'search' | 'camera' | 'pin' | 'ambulance' | 'shield' | 'tag' | 'bolt' | 'users' | 'pill' | 'store' | 'file' | 'arrow' | 'chevron' | 'menu' | 'close' | 'bell' | 'upload' | 'check' | 'user' | 'filter' | 'clock' | 'cart' | 'grid' | 'list' | 'truck' | 'coins' | 'navigate' | 'expand' | 'plus' | 'minus' | 'star' | 'building' | 'box' | 'card' | 'heart' | 'snow' | 'drop' | 'phone';
+export type IconName = 'search' | 'camera' | 'pin' | 'ambulance' | 'shield' | 'tag' | 'bolt' | 'users' | 'pill' | 'store' | 'file' | 'arrow' | 'chevron' | 'menu' | 'close' | 'bell' | 'upload' | 'download' | 'prescription-scan' | 'check' | 'user' | 'filter' | 'clock' | 'cart' | 'grid' | 'list' | 'truck' | 'coins' | 'navigate' | 'expand' | 'plus' | 'minus' | 'star' | 'building' | 'box' | 'card' | 'heart' | 'snow' | 'drop' | 'phone';
 const paths: Record<IconName, ReactNode> = {
   search: <><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4.5 4.5"/></>,
   camera: <><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></>,
@@ -18,6 +18,12 @@ const paths: Record<IconName, ReactNode> = {
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   bell: <><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10ZM10 21h4"/></>,
   upload: <><path d="M12 16V3M7 8l5-5 5 5M3 16v5h18v-5"/></>,
+  download: <path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/>,
+  'prescription-scan': <>
+    <path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/>
+    <path d="M7 16V7h3a2.25 2.25 0 1 1 0 4.5H7m3.5 0L17 18m0-6.5L11 18"/>
+    <path className="hero-rx-beam" d="M4 11h16"/>
+  </>,
   check: <path d="m5 12 4 4L19 6"/>,
   user: <><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></>,
   filter: <><path d="M3 4h18l-7 8v5l-4 3v-8zM16 19h5m-2.5-2.5v5"/></>,

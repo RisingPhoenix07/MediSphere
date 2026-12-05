@@ -36,6 +36,19 @@ h1,h2,p { margin: 0; }
 .nav-indicator { position: absolute; bottom: 15px; height: 2px; background: var(--primary); left: 0; right: 0; border-radius: 2px; }
 .header-actions { display: flex; align-items: center; gap: 22px; }
 .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 9px; padding: 12px 24px; font-size: 15px; font-weight: 650; white-space: nowrap; transition: background-color .16s ease, border-color .16s ease; }
+.install-app {
+  gap: 7px;
+  padding-inline: 14px;
+  background: #075bb7;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 550;
+  transition: background-color var(--motion-standard), scale var(--motion-standard);
+}
+.install-app:hover { background-color: var(--primary-dark); }
+@media (prefers-reduced-motion: no-preference) {
+  .install-app:active { scale: .97; }
+}
 .primary { color: #fff; background: var(--primary); }
 .primary:hover { background: var(--primary-dark); }
 .secondary { background: #fff; border-color: var(--border); }
@@ -88,6 +101,11 @@ h1 span { color: var(--primary); }
 .file-selected, .dialog-location { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .file-selected svg { color: #0b9264; }
 .modal .error { color: #b42318; }
+@media (1240px < width <= 1360px) {
+  .header-inner { gap: 16px; }
+  .main-nav { gap: 16px; }
+  .header-actions { gap: 12px; }
+}
 @media (max-width: 1190px) {
   .container { width: calc(100% - 64px); }
   .header-inner { gap: 16px; }
@@ -121,7 +139,7 @@ h1 span { color: var(--primary); }
   .brand img { width: 40px; height: 40px; }
   .header-inner { gap: 8px; }
   .header-actions { gap: 8px; }
-  .login { padding: 8px 11px; font-size: 12px; }
+  .install-app { gap: 5px; padding: 8px 10px; font-size: 12px; }
   .menu-toggle { padding: 5px; }
   .hero-copy { padding-block: 30px 23px; text-align: start; }
   .hero-copy .eyebrow { justify-content: flex-start; }
@@ -145,7 +163,7 @@ h1 span { color: var(--primary); }
   .header-actions { grid-column: 1 / -1; grid-row: 2; justify-self: end; margin-left: 0; }
   .main-nav { grid-column: 1 / -1; grid-row: 3; }
 }
-@media (max-width: 370px) { .header-inner { column-gap: 6px; } .brand { font-size: 19px; } .header-actions { gap: 4px; } .login { padding-inline: 8px; } }
+@media (max-width: 370px) { .header-inner { column-gap: 6px; } .brand { font-size: 19px; } .header-actions { gap: 4px; } .install-app { padding-inline: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 #main:focus { outline: none; }

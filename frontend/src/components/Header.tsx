@@ -40,7 +40,9 @@ export default function Header({ city, onCityChange }: { city: City; onCityChang
       </nav>
       <div className="header-actions">
         <LocationSelector key={page} city={city} onCityChange={onCityChange}/>
-        <Link className="button primary login" to={{ page: 'login' }} markActive onNavigate={closeMenu}>Log In</Link>
+        <a className="button install-app" href="https://github.com/RisingPhoenix07/MediSphere/releases">
+          <Icon name="download" size={16}/> Install App
+        </a>
       </div>
     </div>
   </header>;
