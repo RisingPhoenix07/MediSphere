@@ -15,7 +15,6 @@ type HeroProps = {
   query: string;
   onQueryChange: (value: string) => void;
   onSearch: (value: string) => void;
-  onPrescription: () => void;
   staticBasePath?: string;
   ambientPaused?: boolean;
   onToggleAmbient?: () => void;
@@ -25,7 +24,7 @@ function Line({ children }: { children: ReactNode }) {
   return <span className="hero-line">{children}</span>;
 }
 
-export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath, ambientPaused = false, onToggleAmbient }: HeroProps) {
+export default function Hero({ query, onQueryChange, onSearch, staticBasePath, ambientPaused = false, onToggleAmbient }: HeroProps) {
   const staticView = staticBasePath !== undefined;
   const root = useRef<HTMLElement>(null);
   const present = useIsPresent();
@@ -64,12 +63,6 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
     if (query.trim()) onSearch(query.trim());
   }
 
-  function serviceLink(page: 'pharmacies' | 'ambulance', children: ReactNode) {
-    return staticView
-      ? <a href={staticBasePath + routeHref({ page }) + '/'}>{children}</a>
-      : <Link to={{ page }}>{children}</Link>;
-  }
-
   return <section ref={root} className="hero home-hero" aria-labelledby="hero-title">
     <div className="hero-stage">
       <HeroAmbientBackground enabled={!staticView} paused={ambientPaused}/>
@@ -81,7 +74,7 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
           </a>
           <button type="button" onClick={skipToSearch}>Skip to search</button>
           <a href="#services">Explore services <span aria-hidden="true">↓</span></a>
-          {serviceLink('ambulance', <><Icon name="ambulance" size={16}/> Ambulance</>)}
+          <Link to={{ page: 'ambulance' }}><Icon name="ambulance" size={16}/> Ambulance</Link>
           {!reduced && <button className="hero-ambient-toggle" type="button" aria-label={motionAction} title={motionAction}
             onClick={onToggleAmbient}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -109,11 +102,7 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
               <button className="button primary" type="submit">Search</button>
             </HeroSearch>}
           </div>
-          <div className="quick-actions">
-            <button type="button" disabled={staticView} onClick={onPrescription}><Icon name="camera" size={22}/><span>Upload Prescription</span></button>
-            {serviceLink('pharmacies', <><Icon name="pin" size={22}/><span>Nearby Pharmacies</span></>)}
-            {serviceLink('ambulance', <><Icon name="ambulance" size={23}/><span>Find Ambulance</span></>)}
-          </div>
+          <div className="hero-shortcut-space" aria-hidden="true"/>
           {staticView && <p className="hero-static-note">Enable JavaScript for medicine search and prescription preview.</p>}
         </div>
         <BenefitStrip/>

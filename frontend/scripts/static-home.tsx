@@ -10,7 +10,7 @@ export function staticHome(basePath: string, logo: string, artwork?: typeof site
         <a className="brand" href={basePath + '/'}><img src={logo} width={56} height={56} alt=""/>MediSphere</a>
       </div>
     </header>
-    <main id="main"><Hero staticBasePath={basePath} query="" onQueryChange={noop} onSearch={noop} onPrescription={noop}/></main>
+    <main id="main"><Hero staticBasePath={basePath} query="" onQueryChange={noop} onSearch={noop}/></main>
     <SiteFooter artwork={artwork}/>
   </>);
 }

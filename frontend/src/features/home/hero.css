@@ -38,7 +38,8 @@
 .home-hero-title .hero-title-lead { color: #06448e; }
 .hero-title-accent { display: inline-block; }
 .home-hero .hero-description { margin: 0 auto; }
-.hero-search-layer, .home-hero .quick-actions { width: min(100%, 735px); margin: 0 auto; }
+.hero-search-layer { width: min(100%, 735px); margin: 0 auto; }
+.hero-shortcut-space { block-size: 48px; }
 .hero-search-layer { position: relative; }
 .hero-search-layer:focus-within { z-index: 1; }
 .hero-search-layer input { scroll-margin-top: calc(var(--home-header-height, var(--header-min-height)) + 16px); }
@@ -89,6 +90,7 @@
   .home-hero .benefits { padding-block: 10px; }
 }
 @media (max-width: 640px) {
+  .hero-shortcut-space { block-size: 96px; }
   .hero-stage-inner { padding-block: 14px 17px; }
   .hero-stage-tools { justify-content: space-between; gap: 2px 9px; }
   .hero-stage-tools :is(a, button) { min-height: 40px; font-size: .73rem; }
