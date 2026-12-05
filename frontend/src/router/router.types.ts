@@ -9,6 +9,7 @@ export type RoutePayloads = {
   medicines: LocationPayload & { query?: string; inStock?: boolean };
   pharmacies: LocationPayload & { radius?: Radius; openNow?: boolean };
   ambulance: LocationPayload & { availableNow?: boolean };
+  blood: { view?: import('../features/blood/options').BloodView };
   blog: never;
   login: never;
 };

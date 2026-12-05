@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
-import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
 import { useIsPresent } from 'motion/react';
 import { HeroHeading, HeroSearch } from '../../motion/HeroMotion';
 import { MotionSettings } from '../../motion/MotionProvider';
@@ -17,17 +17,18 @@ type HeroProps = {
   onSearch: (value: string) => void;
   onPrescription: () => void;
   staticBasePath?: string;
+  ambientPaused?: boolean;
+  onToggleAmbient?: () => void;
 };
 
 function Line({ children }: { children: ReactNode }) {
   return <span className="hero-line">{children}</span>;
 }
 
-export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath }: HeroProps) {
+export default function Hero({ query, onQueryChange, onSearch, onPrescription, staticBasePath, ambientPaused = false, onToggleAmbient }: HeroProps) {
   const staticView = staticBasePath !== undefined;
   const root = useRef<HTMLElement>(null);
   const present = useIsPresent();
-  const [ambientPaused, setAmbientPaused] = useState(false);
   const { reduced } = useContext(MotionSettings);
   const motionAction = ambientPaused ? 'Resume background motion' : 'Pause background motion';
   const inputPlaceholder = 'Search for a medicine (e.g. Paracetamol 500mg)';
@@ -82,7 +83,7 @@ export default function Hero({ query, onQueryChange, onSearch, onPrescription, s
           <a href="#services">Explore services <span aria-hidden="true">↓</span></a>
           {serviceLink('ambulance', <><Icon name="ambulance" size={16}/> Ambulance</>)}
           {!reduced && <button className="hero-ambient-toggle" type="button" aria-label={motionAction} title={motionAction}
-            onClick={() => setAmbientPaused(paused => !paused)}>
+            onClick={onToggleAmbient}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={ambientPaused ? 'M9 5v14l11-7Z' : 'M9 5v14m6-14v14'}/>
             </svg>

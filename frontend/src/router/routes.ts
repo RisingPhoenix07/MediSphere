@@ -3,6 +3,7 @@ export const routes = {
   medicines: { path: '/medicines', title: 'Find Medicine' },
   pharmacies: { path: '/pharmacies', title: 'Pharmacies' },
   ambulance: { path: '/ambulance', title: 'Ambulance' },
+  blood: { path: '/blood-donation', title: 'Blood Donation' },
   blog: { path: '/blog', title: 'Health Blog' },
   login: { path: '/login', title: 'Log In' },
 } as const;

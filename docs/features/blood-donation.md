@@ -1,0 +1,13 @@
+# Blood Donation
+
+`/blood-donation` is a frontend preview built with the existing typed router and the navbar's selected city. Supported query views are `find`, `donor`, `request`, and `centers`. The two homepage CTAs link directly to their respective views.
+
+`frontend/src/features/blood/BloodDonationPage.tsx` owns the example profile, dates, search and request drafts in React memory for the current route visit. Preview search only looks at the fictional profile entered in that visit and respects the consent, availability, group, city and optional area filters. The example dashboard can update, withdraw or delete the profile and show relevant local example requests. Requests can be cancelled, marked fulfilled or flagged as examples, with expiry derived from the date. There is no data submission, account system integration, live reporting, storage, verified center data or live donor matching. Use fictional entries only. Real requests must go through a hospital or licensed blood bank.
+
+The fifth homepage chapter reuses the showcase shell and desktop sticky layout. `BloodDonationScene.tsx` draws the visual and `timelines.ts` defines its scroll beats. `blood-scroll.ts` is loaded near the chapter and drives the existing paused Web Animations tracks with a dedicated GSAP Timeline and ScrollTrigger. Motion remains the fallback and continues to drive the other chapters. CSS handles particle motion only in view, while the tab is visible and Pause motion is off. Reduced motion shows the complete scene without scrubbing. Remove the chapter from `FeatureShowcase.tsx` and the typed route and header link to remove the feature.
+
+Verify direct links, keyboard-operated forms, search after consent withdrawal, request status changes, and page reload/reset. Check the fifth chapter forward and backward, the mobile layout, Pause motion and reduced motion.
+
+Visual assets were generated with the built-in ImageGen tool and are illustrative:
+- `frontend/src/assets/showcase/blood-bag.webp` — Photorealistic isolated premium studio product render: one upright sealed blood donation bag with white generic label and long transparent tubing looping beside it, flexible plastic full of deep translucent crimson. Gentle medical studio light. Full bag and tubing inside frame. Genuine transparent background. No needle, no gore, no other objects.
+- `frontend/src/assets/showcase/blood-donation.webp` — Photorealistic editorial image of a smiling adult Bangladeshi volunteer seated at a clean blood donation clinic, with a friendly health worker in blue scrubs. Calm soft daylight, tasteful white and rose tones, tightly framed faces and upper bodies. No visible needles, blood or writing. Landscape.

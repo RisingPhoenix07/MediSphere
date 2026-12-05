@@ -103,7 +103,7 @@ h1 span { color: var(--primary); }
   .quick-actions > :is(a, button) { font-size: 12px; gap: 5px; }
   .benefit { padding-inline: 12px; gap: 10px; }
 }
-@media (max-width: 940px) {
+@media (max-width: 1240px) {
   :root { --header-min-height: 68px; }
   .container { width: calc(100% - 48px); }
   .header-inner { flex-wrap: wrap; gap: 10px; padding-block: 10px; }
@@ -113,6 +113,8 @@ h1 span { color: var(--primary); }
   .main-nav.is-open { display: flex; flex-direction: column; gap: 0; }
   .nav-link { padding: 12px 3px; font-size: 15px; }
   .nav-indicator { display: none; }
+}
+@media (max-width: 940px) {
   .hero-copy { padding-block: 42px 36px; }
   .benefits { grid-template-columns: 1fr 1fr; gap: 20px 0; }
   .benefit { justify-content: flex-start; padding-left: 10px; }

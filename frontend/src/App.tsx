@@ -11,6 +11,7 @@ import type { City } from './features/directory/public-locations';
 import MainLayout from './layouts/MainLayout';
 import { RouterProvider, useRouterStore } from './router/RouterProvider';
 import type { RouterStore } from './router/history';
+const BloodDonationPage = lazy(() => import('./features/blood/BloodDonationPage'));
 const RouteMessage = lazy(() => import('./router/RouteMessage'));
 
 function RouteScreen({ page, children, ref }: { page: string; children: ReactNode; ref?: Ref<HTMLDivElement> }) {
@@ -49,6 +50,8 @@ function Outlet({ city }: { city: City }) {
     content = <HomePage city={city} query={homeQuery} onQueryChange={setHomeQuery}/>;
   } else if (route.page === 'medicines' || route.page === 'pharmacies' || route.page === 'ambulance') {
     content = <DirectoryRoute key={route.page} city={city} route={route} localQuery={snapshot.localQuery}/>;
+  } else if (route.page === 'blood') {
+    content = <BloodDonationPage city={city} view={route.payload?.view ?? 'find'}/>;
   } else {
     content = <RouteMessage page={route.page}/>;
   }

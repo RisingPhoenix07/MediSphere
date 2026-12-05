@@ -222,7 +222,7 @@ describe('homepage and links', () => {
     expect(page).toContain('href="/ambulance"');
     expect(page).toContain('href="/medicines"');
     const chapters = [...page.matchAll(/aria-labelledby="showcase-(\w+)-title"/g)].map(([, id]) => id);
-    expect(chapters).toEqual(['medicines', 'pharmacies', 'ambulance', 'prescription']);
+    expect(chapters).toEqual(['prescription', 'medicines', 'pharmacies', 'ambulance', 'blood']);
     expect(page).toContain('type="button">Upload Prescription');
     expect(page).toContain('Text recognition is not available.');
     router.navigate(medicineSearchTarget('Napa', 'Dhaka'));

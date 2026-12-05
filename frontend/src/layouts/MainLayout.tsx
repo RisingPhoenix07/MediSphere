@@ -8,7 +8,11 @@ import { useCurrentPage, useRouterStore } from '../router/RouterProvider';
 export default function MainLayout({ children }: { children: (city: City) => ReactNode }) {
   const router = useRouterStore();
   const page = useCurrentPage();
-  const getLocation = () => router.getSnapshot().route.payload?.location;
+  const getLocation = () => {
+    const { route } = router.getSnapshot();
+    return route.page === 'medicines' || route.page === 'pharmacies' || route.page === 'ambulance'
+      ? route.payload?.location : undefined;
+  };
   const routeLocation = useSyncExternalStore(router.subscribe, getLocation, getLocation);
   const [preferredCity, setPreferredCity] = useState<City>('Dhaka');
   const city = locationCity(routeLocation, preferredCity);

@@ -7,3 +7,5 @@
 - **Local prototype assets and datasets** supply directory listings and static map illustrations. There is no live map, pharmacy stock, checkout, ambulance dispatch, or article service integration. Prescription selection only previews file metadata in memory.
 
 Check the emitted production chunks after changing dependencies. Test browser navigation under reduced motion and confirm emergency controls remain usable when optional animation resources are unavailable.
+
+Blood Donation loads a dedicated GSAP ScrollTrigger timeline near its homepage chapter. The other chapters continue to use Motion.

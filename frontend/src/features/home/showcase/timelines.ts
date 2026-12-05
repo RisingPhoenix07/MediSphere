@@ -67,3 +67,23 @@ export const prescription: Timeline = {
   'recognized-text-2': appear(.73, .82),
   'prescription-workflow': appear(.76, .92),
 };
+
+export const bloodDonation: Timeline = {
+  'blood-bag': appear(.15, .35, 'translateY(9%) rotate(-7deg) scale(.91)'),
+  'cell-1': appear(.31, .42, 'translateY(12px) scale(.8)'),
+  'cell-2': appear(.36, .47, 'translateX(9px) scale(.71)'),
+  'cell-3': appear(.4, .49, 'translateY(7px) scale(.76)'),
+  'drop-1': appear(.35, .45, 'translateY(-9px)'),
+  'drop-2': appear(.41, .5, 'translateY(11px)'),
+  'blood-group-title': appear(.48, .54),
+  ...Object.fromEntries(Array.from({ length: 8 }, (_, index) => [
+    `blood-group-${index}`, appear(.50 + index * .02, .55 + index * .02, 'scale(.88)'),
+  ])),
+  'blood-line-groups': draw(.53, .69),
+  'blood-line-discovery': draw(.68, .8),
+  'blood-photo': [.68, .84, { opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translateX(7px)' },
+    { opacity: 1, clipPath: 'inset(0 0 0 0)', transform: 'none' }],
+  'blood-discovery': appear(.72, .85),
+  'blood-cta-1': appear(.85, .94, 'translateY(6px)'),
+  'blood-cta-2': appear(.90, .98, 'translateY(6px)'),
+};

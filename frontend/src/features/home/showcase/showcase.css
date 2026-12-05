@@ -23,7 +23,7 @@
   --wash: #f2dad7;
   --scene-accent: #923e48;
   --scene-rule: #dec0be;
-  --next: #f3f0fb;
+  --next: #fff5f5;
 }
 .showcase-prescription {
   --ink: #2c2b50;
@@ -31,7 +31,10 @@
   --wash: #e7dff8;
   --scene-accent: #5d4b94;
   --scene-rule: #cec2e3;
-  --next: #fff;
+  --next: #edf5fe;
+}
+.showcase-prescription:first-child {
+  background: linear-gradient(180deg, #edf5fe, var(--tint) min(120px, 15svh), var(--tint) 86%, var(--next));
 }
 .showcase-chapter[data-pinned] { min-height: 228svh; }
 .showcase-chapter[data-pinned] .showcase-sticky {

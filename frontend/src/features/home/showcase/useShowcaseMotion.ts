@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
-import { scroll } from 'motion/react';
+import { inView, scroll } from 'motion/react';
 import { MotionSettings } from '../../../motion/MotionProvider';
 import { ease } from '../../../motion/tokens';
 
@@ -29,7 +29,7 @@ const shared: Timeline = {
   'stage-exit': [.955, 1, { opacity: 1 }, { opacity: .83 }],
 };
 
-export function useShowcaseMotion(timeline: Timeline) {
+export function useShowcaseMotion(timeline: Timeline, blood = false) {
   const section = useRef<HTMLElement>(null);
   const { reduced } = useContext(MotionSettings);
 
@@ -61,7 +61,7 @@ export function useShowcaseMotion(timeline: Timeline) {
         return { start, end, effect, previous: 0 };
       });
 
-      const unsubscribe = scroll(progress => {
+      function update(progress: number) {
         for (const track of tracks) {
           if (!track) continue;
           const time = 1000 * Math.min(1, Math.max(0, (progress - track.start) / (track.end - track.start)));
@@ -69,12 +69,26 @@ export function useShowcaseMotion(timeline: Timeline) {
           track.effect.currentTime = time;
           track.previous = time;
         }
-      }, {
-        target: pinned ? target : target.querySelector<HTMLElement>('.showcase-visual') ?? target,
+      }
+      const trigger = pinned ? target : target.querySelector<HTMLElement>('.showcase-visual') ?? target;
+      let unsubscribe = scroll(update, {
+        target: trigger,
         offset: pinned ? ['start 80%', 'end end'] : ['start 95%', 'end 92%'],
       });
 
+      let disposed = false;
+      const observe = blood ? inView(target, () => {
+        void import('./blood-scroll').then(({ bindBloodScroll }) => {
+          if (disposed) return;
+          const stopBloodScroll = bindBloodScroll(trigger, pinned, update);
+          unsubscribe();
+          unsubscribe = stopBloodScroll;
+        }).catch(() => { /* The existing Motion schedule remains the fallback. */ });
+      }, { margin: '75% 0px' }) : undefined;
+
       stop = () => {
+        disposed = true;
+        observe?.();
         unsubscribe();
         for (const track of tracks) track?.effect.cancel();
         delete target.dataset.pinned;
@@ -87,7 +101,7 @@ export function useShowcaseMotion(timeline: Timeline) {
       media.removeEventListener('change', setup);
       stop();
     };
-  }, [reduced, timeline]);
+  }, [reduced, timeline, blood]);
 
   return section;
 }

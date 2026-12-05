@@ -17,10 +17,11 @@ export default function HomePage({ city, query, onQueryChange }: {
 }) {
   const { navigate } = useRouterStore();
   const [prescriptionOpen, setPrescriptionOpen] = useState(false);
+  const [ambientPaused, setAmbientPaused] = useState(false);
   const openPrescription = () => setPrescriptionOpen(true);
   return <>
-    <Hero query={query} onQueryChange={onQueryChange} onSearch={value => navigate(medicineSearchTarget(value, city))} onPrescription={openPrescription}/>
-    <FeatureShowcase onPrescription={openPrescription}/>
+    <Hero query={query} onQueryChange={onQueryChange} onSearch={value => navigate(medicineSearchTarget(value, city))} onPrescription={openPrescription} ambientPaused={ambientPaused} onToggleAmbient={() => setAmbientPaused(value => !value)}/>
+    <FeatureShowcase onPrescription={openPrescription} paused={ambientPaused}/>
     {prescriptionOpen && <ActionDialog onClose={() => setPrescriptionOpen(false)}/>}
   </>;
 }

@@ -1,3 +1,4 @@
+import { bloodViews } from '../features/blood/options';
 import { publicLocation, searchRadii } from '../features/directory/public-locations';
 import { normalizeMedicineText, publicMedicineQuery } from '../features/directory/public-medicines';
 import { formatPath, legacyMedicinePath, matchRoute, normalizePath, routes } from './routes';
@@ -30,6 +31,7 @@ export function readRoute(url: URL): CurrentRoute {
   if (page === 'ambulance') {
     return { ...meta, page, payload: { location: publicLocation(get('location')), availableNow: boolean(get('availableNow')) } };
   }
+  if (page === 'blood') return { ...meta, page, payload: { view: bloodViews.find(view => view === get('view')) } };
   return { ...meta, page, payload: undefined };
 }
 
@@ -44,6 +46,7 @@ function routeQuery(target: PayloadInput, identity = false) {
   }
   put('location', publicLocation(target.payload?.location));
   if (target.page === 'medicines' && typeof target.payload?.inStock === 'boolean') put('inStock', target.payload.inStock);
+  if (target.page === 'blood') put('view', bloodViews.find(view => view === target.payload?.view));
   if (target.page === 'pharmacies') {
     put('radius', searchRadii.find(radius => radius === target.payload?.radius));
     if (typeof target.payload?.openNow === 'boolean') put('openNow', target.payload.openNow);

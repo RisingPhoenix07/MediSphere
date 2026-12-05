@@ -15,6 +15,7 @@ const links: { to: NavigationTarget; label: string }[] = [
   { to: { page: 'medicines' }, label: 'Find Medicine' },
   { to: { page: 'pharmacies' }, label: 'Pharmacies' },
   { to: { page: 'ambulance' }, label: 'Ambulance' },
+  { to: { page: 'blood' }, label: 'Blood Donation' },
   { to: { page: 'blog' }, label: 'Health Blog' },
 ];
 
