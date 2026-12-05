@@ -1,0 +1,10 @@
+[versions]
+composeMultiplatform = "1.7.3"
+kotlin = "2.0.21"
+
+[libraries]
+
+[plugins]
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
